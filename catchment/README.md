@@ -53,3 +53,15 @@ window.addEventListener('message', e => {
 The script is optional: it resizes the frame to fit the diagram at any width.
 Without it, the fixed height suits a frame roughly 1000 px wide. Add
 `?lang=fr` to the `src` for a French page.
+
+## Link previews
+
+`og-image.jpg` (1200×630) is the preview image shown when
+`https://map.restoreislandrail.com/catchment/` is shared on Facebook, LinkedIn,
+X, Bluesky, Slack and Discord. The Open Graph and Twitter/X tags are in the
+`<head>` of `index.html`. If the page moves to another address, update the
+`og:url`, `og:image` and `twitter:image` lines.
+
+A page on restoreislandrail.com that embeds the diagram in an iframe uses that
+page's own preview image. Set `og-image.jpg` as the sharing image in the site
+builder for that page.
