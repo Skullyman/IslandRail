@@ -8,83 +8,229 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   :root{
-    --ink:#1f2a37; --muted:#5b6472; --card:#fbf8f1; --line:#e4ddcf;
-    --walk:#e76f51; --bike:#3b9ad9; --bus:#7b4fc4; --catch:#2a9d8f; --trail:#d4a95f;
+    --ink:#1f2a37; --muted:#5b6472; --card:#fbf8f1; --line:#e4ddcf; --brand:#7a1f2b;
+    --walk:#e76f51; --bike:#3b9ad9; --bus:#7b4fc4; --auto:#f2b632; --trail:#d4a95f;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:transparent;color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .wrap{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:14px 16px 12px;overflow:hidden}
-  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    border-radius:14px;padding:14px 16px 12px;overflow:hidden;display:grid;
+    grid-template-areas:"top" "cap" "stage" "legend";grid-template-columns:minmax(0,1fr)}
+  .top{grid-area:top;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .pills{display:flex;gap:6px;flex-wrap:wrap}
-  .pill{font:600 12px/1 inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--muted);
-    padding:7px 10px;border-radius:999px;cursor:pointer;transition:all .25s}
-  .pill:hover{border-color:#cfc6b4}
+  .pill,.ctrl{font:600 12px/1 inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--muted);
+    padding:7px 10px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+  .pill:hover,.ctrl:hover{border-color:#cfc6b4}
   .pill.done{color:var(--ink);background:#f1ece1}
-  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .ctrl{font:600 12px/1 inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);
-    padding:7px 12px;border-radius:8px;cursor:pointer}
-  .cap{min-height:58px;margin:10px 2px 6px}
+  .pill.on,.pill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill.toggle::before{content:"○ ";opacity:.7}
+  .pill.toggle[aria-pressed="true"]::before{content:"● ";opacity:1}
+  .ctrl{color:var(--ink);border-radius:8px}
+  .ctrl.build{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .controls{display:flex;gap:6px;align-items:center}
+  .lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .lang button{font:600 12px/1 inherit;font-family:inherit;border:0;background:#fff;color:var(--muted);padding:7px 8px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .cap{grid-area:cap;min-height:58px;margin:10px 2px 6px}
   .cap h2{margin:0 0 3px;font-size:clamp(16px,2.2vw,21px);letter-spacing:-.01em}
-  .cap p{margin:0;color:var(--muted);font-size:clamp(13px,1.6vw,15px);line-height:1.4;max-width:62ch}
+  .cap p{margin:0;color:var(--muted);font-size:clamp(13px,1.6vw,15px);line-height:1.4;max-width:66ch}
   .cap.fade{animation:fade .5s ease}
   @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-  canvas{display:block;width:100%;aspect-ratio:1000/620;border-radius:10px;background:#f4f0e6}
-  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:12px;color:var(--muted);align-items:center}
+  .stage{grid-area:stage;position:relative}
+  canvas{display:block;width:100%;aspect-ratio:1000/700;border-radius:10px;background:#f0f2e9;touch-action:manipulation}
+  .tip{position:absolute;max-width:260px;background:rgba(31,42,55,.95);color:#fff;font-size:12.5px;line-height:1.35;
+    padding:8px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .tip.show{opacity:1}
+  .endcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:min(440px,84%);background:rgba(251,248,241,.97);
+    border:1px solid var(--line);border-radius:14px;padding:18px 20px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18);
+    opacity:0;visibility:hidden;transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s;z-index:2}
+  .endcard.show{opacity:1;visibility:visible;transform:translate(-50%,-50%);transition:opacity .6s ease,transform .6s ease}
+  .endcard .logo{color:var(--brand);width:min(220px,60%);margin:0 auto 6px}
+  .endcard .logo svg{display:block;width:100%;height:auto}
+  .endcard .name{font-weight:800;letter-spacing:.02em;color:var(--brand);font-size:15px;margin:0 0 8px;text-transform:uppercase}
+  .endcard .msg{margin:0 0 12px;color:var(--ink);font-size:14px;line-height:1.4}
+  .endcard .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);color:var(--ink);background:#fff}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .replay{margin-top:10px;background:none;border:0;color:var(--muted);font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
+  .legend{grid-area:legend;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px;color:var(--muted);align-items:center}
   .legend span{display:inline-flex;align-items:center;gap:6px}
-  .dot{width:10px;height:10px;border-radius:50%}
-  .bar{width:18px;height:5px;border-radius:3px}
-  .area{width:14px;height:14px;border-radius:4px;background:rgba(42,157,143,.28)}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .bar{width:18px;height:5px;border-radius:3px;flex:none}
+  .area{width:14px;height:14px;border-radius:4px;background:rgba(42,157,143,.3);flex:none}
   .credit{margin-left:auto;font-size:11px;opacity:.8}
   @media (max-width:560px){.credit{margin-left:0;width:100%}}
+
+  /* 1920x1080 layout used to record the video */
+  .video body{width:1920px;height:1080px;overflow:hidden;background:#fbf8f1}
+  .video .wrap{max-width:none;width:1920px;height:1080px;border:0;border-radius:0;padding:34px 34px 30px;
+    grid-template-areas:"top stage" "cap stage" "legend stage";grid-template-columns:400px 1fr;grid-template-rows:auto auto 1fr;column-gap:30px}
+  .video .pills{flex-direction:column;gap:10px}
+  .video .pill{font-size:19px;padding:12px 16px;text-align:left}
+  .video .controls{display:none}
+  .video .cap{margin-top:30px}
+  .video .cap h2{font-size:34px;line-height:1.15;margin-bottom:10px}
+  .video .cap p{font-size:21px}
+  .video .legend{flex-direction:column;align-items:flex-start;align-self:end;font-size:16px;gap:9px}
+  .video .credit{margin:14px 0 0;font-size:15px}
+  .video .stage{align-self:center}
+  .video .endcard{width:620px;padding:30px}
+  .video .endcard .name{font-size:22px}.video .endcard .msg{font-size:20px}.video .btn{font-size:19px;padding:12px 20px}
+  .video .replay{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="pills" role="tablist" aria-label="Stages">
-      <button class="pill" data-s="0">1 · Walk &amp; drive</button>
-      <button class="pill" data-s="1">2 · Rail-with-trail</button>
-      <button class="pill" data-s="2">3 · Feeder trails</button>
-      <button class="pill" data-s="3">4 · Connecting buses</button>
+    <div class="pills" id="pills" role="group"></div>
+    <div class="controls">
+      <button class="ctrl build" id="mode"></button>
+      <button class="ctrl" id="play"></button>
+      <span class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="fr">FR</button></span>
     </div>
-    <button class="ctrl" id="play" aria-label="Pause animation">❚❚ Pause</button>
   </div>
   <div class="cap" id="cap" aria-live="polite"><h2></h2><p></p></div>
-  <canvas id="c" role="img" aria-label="Animated diagram of a train station. Stage by stage, walking routes, a trail beside the tracks, neighbourhood feeder trails and connecting buses are added. The shaded catchment area around the station grows with each connection, and each train leaves with more riders."></canvas>
+  <div class="stage">
+    <canvas id="c" role="img"></canvas>
+    <div class="tip" id="tip" role="tooltip"></div>
+    <div class="endcard" id="endcard">
+      <div class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 475"><path fill="currentColor" fill-rule="evenodd" d="M491.5 474.4C489.9 474.2 485.6 473.7 482.0 473.4L475.5 472.8L485.0 469.3C491.6 467.0 495.6 464.8 498.0 462.5C500.0 460.6 502.0 459.0 502.6 459.0C503.2 459.0 504.5 458.3 505.6 457.4C508.4 455.2 496.8 456.3 488.0 459.1C478.6 462.1 460.5 462.8 448.0 460.5C433.7 457.9 425.4 457.3 415.9 458.1C405.3 458.9 393.0 461.1 393.0 462.0C393.0 462.4 402.2 464.2 413.5 466.0C424.8 467.9 433.8 469.5 433.7 469.7C433.5 469.8 422.6 469.5 409.4 469.0C324.3 465.4 145.4 455.3 146.5 454.2C147.1 453.6 149.2 453.2 205.5 445.0C337.0 425.6 397.5 416.6 418.0 413.4C648.0 377.6 841.0 337.5 885.5 316.5C896.7 311.2 900.8 307.7 902.2 302.5C903.7 297.0 906.8 296.5 913.9 300.5C916.5 302.0 919.8 303.0 922.4 303.0C924.6 303.0 927.2 303.5 928.0 304.0C929.2 304.8 928.9 305.0 926.8 305.0C920.4 305.0 924.7 306.8 933.5 307.8C947.0 309.3 949.1 311.0 937.2 310.8C926.3 310.7 924.2 311.5 933.2 312.4C943.4 313.5 949.3 314.9 952.9 317.1C957.4 319.8 956.9 319.9 946.5 318.6C941.5 318.0 936.6 317.5 935.5 317.6C934.4 317.6 932.0 317.7 930.2 317.8C925.7 318.1 927.1 320.0 931.8 320.0C935.9 320.0 957.6 323.7 959.1 324.6C962.7 326.8 954.0 347.2 948.6 349.0C946.9 349.5 944.7 351.3 943.8 353.0C942.8 354.8 940.5 356.7 938.3 357.5C931.8 360.0 927.5 362.6 927.7 363.7C928.2 366.2 914.9 372.1 907.0 372.9C902.4 373.4 901.5 373.8 901.5 375.4C901.5 378.5 891.3 382.2 881.7 382.6C872.4 383.0 871.7 383.3 872.5 387.1C873.1 389.8 872.8 390.1 868.6 391.9C862.4 394.6 854.6 395.8 847.5 395.3C840.2 394.7 831.3 397.5 831.8 400.3C831.9 401.2 832.1 402.8 832.2 403.8C832.9 408.1 819.1 411.4 804.4 410.4C789.2 409.4 788.0 409.9 788.0 416.6C788.0 422.0 787.9 422.1 784.3 423.7C778.8 425.9 770.7 426.4 759.3 425.1C749.9 424.0 749.0 424.1 741.9 426.3L734.5 428.6L734.0 433.5C733.3 440.7 730.4 441.4 705.3 440.5L686.1 439.9L676.8 443.1C665.6 447.0 664.7 447.6 665.3 451.0C665.6 452.4 665.6 454.1 665.2 454.7C663.7 457.1 655.1 458.3 643.7 457.6C608.1 455.7 611.5 455.6 601.0 459.3L591.5 462.7L591.2 466.8C591.0 469.8 590.3 471.3 588.9 472.1C585.0 474.1 566.2 474.3 547.8 472.5C531.0 470.8 529.9 470.8 525.3 472.5C520.6 474.2 499.1 475.4 491.5 474.4ZM585.3 453.4C590.7 451.6 590.6 450.6 584.4 447.8C578.9 445.4 578.8 443.6 584.0 441.8C590.4 439.7 588.4 438.5 579.0 438.8C572.3 439.1 567.4 438.5 556.0 436.0C539.6 432.5 533.6 432.0 526.7 433.9C519.6 435.9 519.8 437.2 527.2 436.5L533.5 435.9L528.2 438.4C521.8 441.5 521.6 442.7 527.8 443.5C542.0 445.3 553.3 448.9 564.8 455.4C569.4 458.0 571.5 457.8 585.3 453.4ZM100.5 447.3C89.1 444.8 70.8 437.7 79.5 439.3C81.2 439.5 90.7 441.0 100.8 442.6C110.8 444.1 119.0 445.7 119.0 446.1C119.0 447.7 106.0 448.6 100.5 447.3ZM657.6 437.8C665.8 435.5 665.9 434.7 659.0 431.2C654.4 428.9 654.2 427.3 658.4 425.3C663.9 422.7 662.9 422.3 652.2 422.3C645.2 422.4 638.8 421.6 629.0 419.6C615.4 416.7 610.1 416.6 604.6 419.1C600.6 420.9 601.5 421.9 606.1 420.9C611.7 419.6 612.1 420.4 607.2 422.9C601.0 426.1 601.4 426.6 611.3 427.8C621.8 429.1 633.2 432.7 640.5 437.0C646.6 440.5 648.1 440.6 657.6 437.8ZM144.5 437.4C97.3 432.1 95.5 432.1 79.6 435.0L68.7 437.0L53.6 431.1C35.4 424.1 4.9 410.0 5.5 409.0C6.3 407.7 9.0 407.3 83.0 398.0C427.9 354.7 617.3 322.7 647.2 302.7C650.9 300.2 652.0 295.8 649.8 292.7C648.0 290.3 636.5 286.6 625.0 284.7C605.9 281.5 599.6 282.0 615.5 285.5C624.5 287.4 640.9 292.7 642.8 294.2C645.2 296.2 643.9 298.0 638.2 300.9C606.2 316.9 474.4 341.1 287.0 365.4C163.1 381.5 11.0 400.1 4.5 399.9C-7.1 399.7 12.8 396.9 118.5 384.0C346.4 356.3 491.1 335.5 555.0 321.3C571.1 317.8 571.3 317.2 557.5 312.7C508.9 296.8 322.2 279.7 200.2 280.0L155.8 280.1L162.6 270.3C166.3 264.9 180.3 244.8 193.7 225.7C207.1 206.6 218.0 190.5 218.0 190.1C218.0 189.6 217.0 189.0 215.8 188.6C211.3 187.5 196.7 177.7 189.8 171.2C169.7 152.2 159.5 125.0 161.4 95.5C164.6 44.9 196.2 12.7 252.5 2.3C260.2 0.8 271.6 0.6 332.8 0.3L404.0 -0.1L404.0 137.5L404.0 275.0L437.0 275.0L470.0 275.0L470.0 137.5L470.0 0.0L502.5 0.0L535.0 0.0L535.0 137.5L535.0 275.0L568.0 275.0L601.0 275.0L601.0 137.5L601.0 0.0L667.9 0.0C721.7 0.0 737.2 0.3 746.3 1.5C808.9 9.7 844.2 46.1 844.1 102.4C844.0 140.9 826.3 170.2 793.2 186.9L786.8 190.1L789.2 193.3C794.6 200.5 849.0 278.8 849.0 279.4C849.0 279.7 848.0 280.0 846.8 280.1C845.5 280.1 848.1 280.8 852.5 281.6C884.1 287.3 899.5 295.0 894.5 302.6C892.3 306.0 883.1 311.8 874.0 315.4L866.5 318.5L771.2 318.4C718.9 318.4 676.0 318.7 676.0 319.1C676.0 322.0 699.5 322.9 775.2 323.0C838.6 323.0 852.5 323.5 841.2 325.4C834.5 326.5 714.2 326.0 694.5 324.8C667.9 323.2 665.5 323.2 665.5 325.0C665.5 327.9 680.8 328.9 746.0 330.0C780.9 330.6 809.9 331.5 810.3 331.9C812.1 333.7 789.5 334.1 738.5 333.1C691.0 332.1 674.0 331.4 656.0 329.5C650.2 328.9 645.3 330.8 647.5 332.8C649.6 334.8 706.1 337.5 762.0 338.3C776.0 338.5 777.2 338.6 774.5 339.9C769.1 342.3 676.8 340.3 640.8 336.9C628.1 335.7 621.9 336.4 623.4 338.9C624.7 340.9 644.3 342.6 681.6 343.9C746.3 346.2 745.4 346.2 743.5 347.3C738.1 350.3 645.5 347.8 614.5 343.9C605.6 342.7 600.0 343.1 597.0 345.0C596.2 345.5 595.8 346.1 596.1 346.5C597.6 347.9 621.7 350.1 652.0 351.5C697.4 353.5 705.6 354.1 703.8 355.1C700.8 356.8 683.8 357.2 660.0 356.1C610.1 353.8 595.2 352.9 583.2 351.4C573.4 350.2 570.2 350.1 567.2 351.1C562.9 352.4 561.4 353.5 562.8 354.4C564.4 355.4 592.7 357.9 620.5 359.5C661.6 361.9 664.5 362.1 662.3 363.4C658.3 365.7 571.9 363.1 548.5 359.9C536.6 358.3 527.0 359.2 527.0 361.9C527.0 363.9 583.2 368.9 619.5 370.1C621.2 370.1 621.2 370.3 619.0 371.3C612.9 374.2 539.1 372.3 508.2 368.5C497.9 367.2 496.5 367.2 491.2 368.9L485.5 370.6L490.2 371.8C498.0 373.8 524.4 376.8 545.3 378.1C556.1 378.8 564.7 379.7 564.3 380.1C560.2 384.2 509.8 382.8 464.5 377.4C451.3 375.8 450.1 375.8 444.6 377.4C441.4 378.3 439.0 379.3 439.2 379.6C440.9 381.3 477.7 386.1 499.3 387.6C505.2 388.0 509.9 388.5 509.6 388.7C508.4 389.9 489.2 392.0 479.0 392.0C468.3 392.0 423.4 388.5 400.9 385.9C392.5 385.0 390.5 385.0 385.0 386.6C381.3 387.6 379.3 388.6 380.2 389.0C382.3 390.1 400.9 392.9 424.4 395.5C436.5 396.9 446.5 398.2 446.7 398.4C447.2 398.9 435.2 400.7 418.0 402.6C401.9 404.5 384.9 404.1 351.5 401.1C338.9 399.9 326.4 399.0 323.8 399.0C318.7 399.0 309.0 401.0 309.0 402.0C309.0 403.5 331.5 408.1 347.0 409.7L363.4 411.5L356.5 412.8C342.9 415.3 317.4 415.4 294.5 413.1C260.5 409.7 251.4 409.4 240.4 411.5C235.2 412.6 231.0 413.7 231.0 414.0C231.0 414.4 240.9 416.2 253.0 418.1C265.1 419.9 275.0 421.8 275.0 422.2C275.0 424.9 242.8 423.5 212.0 419.4C206.2 418.6 199.0 418.0 196.0 418.1C189.2 418.1 170.0 421.5 172.0 422.3C173.5 422.8 230.1 430.0 232.9 430.0C238.3 430.0 229.4 431.5 203.1 435.0C170.9 439.3 163.7 439.6 144.5 437.4ZM723.1 422.9C731.9 420.2 732.2 419.6 725.9 416.4L720.7 413.8L723.6 411.4L726.5 409.1L721.5 409.0C718.8 409.0 709.1 407.6 700.0 406.0C683.8 403.0 681.1 402.9 674.0 405.3L670.5 406.5L675.5 407.0L680.5 407.5L676.5 409.9L672.5 412.3L681.9 413.7C693.7 415.3 699.6 417.0 708.5 421.4C712.4 423.3 715.7 424.9 715.8 424.9C716.0 425.0 719.3 424.1 723.1 422.9ZM780.8 406.5C787.2 404.6 787.3 403.8 781.4 401.1C777.8 399.3 776.9 398.5 777.3 396.9C777.9 394.6 778.9 394.9 757.1 391.4C740.6 388.8 735.9 388.8 732.4 391.5C730.7 392.8 731.0 392.9 735.4 392.3C739.0 391.9 740.1 392.0 739.6 392.8C739.2 393.5 738.3 394.0 737.6 394.0C736.8 394.0 735.2 394.8 733.9 395.9L731.6 397.7L739.6 398.4C749.7 399.3 758.4 401.5 763.5 404.5C770.2 408.3 773.3 408.7 780.8 406.5ZM825.9 391.9C830.1 390.4 829.9 390.2 822.7 385.3C817.1 381.5 815.3 380.9 804.4 379.0C790.1 376.6 783.4 376.5 780.0 378.6C777.5 380.1 777.5 380.1 781.2 379.6C785.9 379.0 786.8 380.0 783.0 381.6C778.3 383.6 779.4 385.0 785.8 385.0C793.6 385.0 803.8 387.3 809.6 390.4C814.9 393.1 820.8 393.7 825.9 391.9ZM862.5 379.6C866.9 377.7 866.9 377.5 861.8 374.9C854.7 371.3 847.4 369.2 836.2 367.4C826.0 365.9 825.2 365.9 821.5 367.6L817.5 369.3L821.0 369.9C823.6 370.4 824.1 370.7 822.8 371.2C819.1 372.7 821.3 373.6 830.8 374.7C836.1 375.3 843.6 376.9 847.5 378.3C855.8 381.3 857.9 381.5 862.5 379.6ZM891.4 369.0C895.3 367.5 894.6 366.6 887.2 363.2C875.8 358.0 855.5 355.3 851.5 358.4C849.6 359.9 849.6 359.9 853.0 360.0C856.3 360.1 856.3 360.2 854.2 361.2C850.5 363.0 851.6 363.6 861.8 364.7C867.1 365.3 874.0 366.7 877.0 367.8C883.2 370.1 887.7 370.5 891.4 369.0ZM915.2 360.3C922.7 358.1 904.3 350.8 888.0 349.4C881.6 348.8 880.2 349.0 879.0 350.5C877.1 352.8 879.9 355.0 884.7 355.0C889.3 355.0 901.5 357.8 906.4 360.1C908.7 361.0 911.2 361.6 912.0 361.3C912.8 361.0 914.3 360.5 915.2 360.3ZM932.6 350.6C934.4 349.2 934.1 349.0 928.7 346.6C917.9 341.7 911.7 340.5 905.5 341.9C897.9 343.6 898.3 345.6 906.4 346.3C909.9 346.6 915.8 348.0 919.6 349.3C928.0 352.2 930.0 352.4 932.6 350.6ZM946.3 341.1C947.6 339.9 931.0 333.9 924.9 333.3C921.6 333.0 917.7 333.3 915.4 334.0L911.6 335.3L920.0 337.0C924.7 338.0 931.4 339.7 935.0 340.8C941.1 342.7 944.4 342.8 946.3 341.1ZM954.3 330.5C954.0 328.8 937.9 325.1 930.8 325.1C923.4 325.0 920.8 326.6 926.7 327.5C928.8 327.9 934.3 329.0 939.0 330.0C948.0 332.0 954.6 332.2 954.3 330.5ZM853.7 315.2C855.6 314.1 850.2 312.2 844.5 311.9L841.5 311.7L844.2 311.3C859.6 309.0 810.0 307.6 743.4 308.6C715.7 309.0 693.2 309.5 693.5 309.8C693.8 310.1 705.8 310.6 720.2 311.0L746.5 311.7L714.8 311.8C684.0 312.0 679.0 312.5 683.1 315.1C683.9 315.5 713.5 315.9 748.9 316.0C784.4 316.0 813.6 316.3 813.9 316.6C814.8 317.6 851.8 316.2 853.7 315.2ZM339.0 238.5L339.0 202.0L309.2 202.1L279.5 202.1L255.0 237.6C241.5 257.2 230.3 273.6 230.2 274.1C230.0 274.6 251.1 275.0 284.4 275.0L339.0 275.0L339.0 238.5ZM775.4 273.8C774.9 273.1 763.6 256.6 750.2 237.2L725.8 202.0L695.9 202.0L666.0 202.0L666.0 238.5L666.0 275.0L721.1 275.0C764.8 275.0 776.0 274.7 775.4 273.8ZM339.0 101.4L339.0 52.8L304.2 53.3C271.9 53.6 269.0 53.8 262.0 55.9C246.9 60.4 238.0 67.2 232.5 78.3C220.1 103.7 228.8 132.7 252.3 143.5C264.7 149.2 269.7 149.8 306.2 149.9L339.0 150.0L339.0 101.4ZM742.5 147.7C771.7 139.4 785.0 114.1 775.9 84.5C772.4 73.0 764.9 65.0 752.4 59.2C741.0 54.0 731.9 53.0 696.9 53.0L666.0 53.0L666.0 101.6L666.0 150.1L701.2 149.8C730.7 149.4 737.5 149.1 742.5 147.7Z"/></svg></div>
+      <p class="name">Restore Island Rail</p>
+      <p class="msg" data-i18n="ecMsg"></p>
+      <div class="acts">
+        <a class="btn primary" href="https://www.change.org/RestoreIslandRail" target="_blank" rel="noopener" data-i18n="ecSign"></a>
+        <a class="btn" href="https://restoreislandrail.com" target="_blank" rel="noopener">restoreislandrail.com</a>
+      </div>
+      <button class="replay" id="replay" data-i18n="ecReplay"></button>
+    </div>
+  </div>
   <div class="legend">
-    <span><i class="dot" style="background:var(--walk)"></i>Walking</span>
-    <span><i class="dot" style="background:var(--bike)"></i>Cycling</span>
-    <span><i class="dot" style="background:var(--bus)"></i>Bus riders</span>
-    <span><i class="dot" style="background:#f2b632"></i>Car riders (P = park &amp; ride, K&amp;R = kiss &amp; ride)</span>
-    <span><i class="bar" style="background:var(--trail)"></i>Trails</span>
-    <span><i class="area"></i>Station catchment area</span>
-    <span><i class="dot" style="background:#cddabd;border:1px solid #a9bf98"></i>Forest</span>
-    <span><i class="bar" style="background:#c98a6b;height:8px"></i>New transit-oriented homes</span>
-    <span class="credit">Illustrative diagram · Restore Island Rail</span>
+    <span><i class="dot" style="background:var(--walk)"></i><b data-i18n="lgWalk"></b></span>
+    <span><i class="dot" style="background:var(--bike)"></i><b data-i18n="lgBike"></b></span>
+    <span><i class="dot" style="background:var(--bus)"></i><b data-i18n="lgBus"></b></span>
+    <span><i class="dot" style="background:var(--auto)"></i><b data-i18n="lgCar"></b></span>
+    <span><i class="dot" style="background:#fff;border:1.5px solid #4b5563"></i><b data-i18n="lgAlight"></b></span>
+    <span><i class="bar" style="background:var(--trail)"></i><b data-i18n="lgTrails"></b></span>
+    <span><i class="area"></i><b data-i18n="lgCatch"></b></span>
+    <span><i class="dot" style="background:#2a8c80;border-radius:2px"></i><b data-i18n="lgHomes"></b></span>
+    <span><i class="bar" style="background:#c98a6b;height:8px"></i><b data-i18n="lgTod"></b></span>
+    <span class="credit" data-i18n="credit"></span>
   </div>
 </div>
 
 <script>
 (() => {
-const W = 1000, H = 620, P = {x:500, y:310};
+const params = new URLSearchParams(location.search);
+const VIDEO = params.has('video');
+if (VIDEO) document.documentElement.classList.add('video');
+
+/* ======================= text (English / French) ======================= */
+const STR = {
+en:{
+  stages:['1 · Walk & drive','2 · Rail-with-trail','3 · Feeder trails','4 · Connecting buses'],
+  caps:[
+    {t:'Walking and driving only', p:'Without trail or bus connections, a station draws people within a short walk, plus a few who park or get dropped off.'},
+    {t:'Add a rail-with-trail', p:'A trail beside the tracks lets people cycle and walk to the station, and new townhomes go up along it.'},
+    {t:'Add feeder trails', p:'Neighbourhood trails link homes to the rail-trail and the station, and apartments fill in near the corridor.'},
+    {t:'Add connecting buses', p:'Buses wait for each train and bring in riders from beyond cycling distance. Part of the parking lot becomes a parkade with homes beside it.'}],
+  end:{t:'More ways to reach the station = more riders', p:'Every connection widens the catchment, and transit-oriented homes add riders close in. Together they fill the trains.'},
+  build:{t:'Build your own network', p:'Switch connections on and off and watch the catchment area and the trains change.'},
+  toggles:{trail:'Rail-with-trail', feeder:'Feeder trails', bus:'Buses', tod:'Transit-oriented homes', cars:'Driving (P and K&R)'},
+  modeBuild:'Build your own', modeTour:'← Guided tour', pause:'❚❚ Pause', play:'▶ Play',
+  ariaPause:'Pause animation', ariaPlay:'Play animation',
+  lgWalk:'Walking', lgBike:'Cycling', lgBus:'Bus riders', lgCar:'Car riders (P = park and ride, K&R = kiss and ride)',
+  lgAlight:'Arriving passengers', lgTrails:'Trails', lgCatch:'Station catchment area', lgHomes:'Homes within reach',
+  lgTod:'New transit-oriented homes', credit:'Illustrative diagram · Restore Island Rail',
+  busRoute:'Bus route', feeder:'Feeder trail', railTrail:'Rail-with-trail', station:'STATION',
+  perTrain:'Riders per train', slots:['Walk & drive','+ Rail-trail','+ Feeders','+ Buses'], earlier:'Earlier', thisTrain:'This train',
+  ecMsg:'Help bring passenger rail back to Vancouver Island.', ecSign:'Sign the petition', ecReplay:'↺ Replay',
+  aria:'Animated diagram of a train station. Stage by stage, a rail-with-trail, neighbourhood feeder trails, connecting buses and new homes near the station are added. The shaded catchment area grows with each connection, and each train leaves with more riders.',
+  tips:{
+    train:'The train’s windows light up in the colour of how each rider reached the station.',
+    freight:'Freight trains can share the corridor with passenger service.',
+    kr:'Kiss and ride: a short-stay curb where riders are dropped off by car.',
+    bikes:'Bike parking at the station lets people cycle to the train and leave their bike.',
+    underpass:'Underpass: people reach the platform without crossing the tracks.',
+    busstop:'Bus stop: buses wait for the train, so riders can transfer in both directions.',
+    bridge:'Trail bridge: a short span lets a trail cross a creek that roads have to go around.',
+    row:'Townhomes beside the rail-trail: more households within an easy walk or ride of the station.',
+    apt:'Apartments near the corridor: more people living close to the train.',
+    mid:'Mid-rise homes beside the station: the residents most likely to ride live right next to it.',
+    parkade:'Parkade: stacking the parking frees up land beside the station for homes.',
+    lot:'Park and ride: parking for riders coming from areas without other options.',
+    station:'The station: its catchment depends on how easily people can get to it.',
+    park:'Parks along trails give people more reasons to walk and cycle the routes that lead to the station.',
+    school:'A school on a feeder trail: safe walking and cycling routes serve students and families too.',
+    creek:'Creeks and ravines often separate neighbourhoods. A trail bridge can reconnect them.',
+    feeder:'Feeder trail: connects a neighbourhood to the station and the rail-trail.',
+    railtrail:'Rail-with-trail: a path beside an active railway, separated from the tracks.',
+    busroute:'Connecting bus route: extends the station’s reach beyond walking and cycling distance.',
+    road:'Road: without a bus or trail, driving is the only practical way to the station from here.',
+    homeIn:'Homes within reach of the station by the connections shown so far.',
+    homeOut:'Homes outside the catchment: no practical way to reach the station except by car.',
+    catchment:'Shaded area: the station’s catchment, where people can reasonably reach the train.'
+  }
+},
+fr:{
+  stages:['1 · Marche et voiture','2 · Sentier le long du rail','3 · Sentiers de liaison','4 · Autobus de correspondance'],
+  caps:[
+    {t:'Marche et voiture seulement', p:'Sans sentiers ni autobus, une gare attire les gens qui habitent à courte distance de marche, plus quelques personnes qui se garent ou se font déposer.'},
+    {t:'Ajouter un sentier le long du rail', p:'Un sentier longeant la voie permet de se rendre à la gare à pied ou à vélo, et de nouvelles maisons en rangée s’y construisent.'},
+    {t:'Ajouter des sentiers de liaison', p:'Des sentiers de quartier relient les logements au sentier et à la gare, et des immeubles d’appartements s’ajoutent près du corridor.'},
+    {t:'Ajouter des autobus de correspondance', p:'Les autobus attendent chaque train et amènent des passagers d’au-delà de la distance à vélo. Une partie du stationnement devient un étagé, avec des logements à côté.'}],
+  end:{t:'Plus de façons d’atteindre la gare = plus de passagers', p:'Chaque liaison élargit la zone desservie, et les logements axés sur le transport collectif ajoutent des passagers tout près. Ensemble, ils remplissent les trains.'},
+  build:{t:'Construisez votre propre réseau', p:'Activez ou désactivez les liaisons et observez l’évolution de la zone desservie et des trains.'},
+  toggles:{trail:'Sentier le long du rail', feeder:'Sentiers de liaison', bus:'Autobus', tod:'Logements près du transport collectif', cars:'Voiture (P et K&R)'},
+  modeBuild:'Construisez votre réseau', modeTour:'← Visite guidée', pause:'❚❚ Pause', play:'▶ Lecture',
+  ariaPause:'Mettre l’animation en pause', ariaPlay:'Lancer l’animation',
+  lgWalk:'Marche', lgBike:'Vélo', lgBus:'Passagers d’autobus', lgCar:'Automobilistes (P = stationnement incitatif, K&R = débarcadère)',
+  lgAlight:'Passagers à l’arrivée', lgTrails:'Sentiers', lgCatch:'Zone desservie par la gare', lgHomes:'Logements à portée',
+  lgTod:'Nouveaux logements près du transport collectif', credit:'Schéma illustratif · Restore Island Rail',
+  busRoute:'Ligne d’autobus', feeder:'Sentier de liaison', railTrail:'Sentier le long du rail', station:'GARE',
+  perTrain:'Passagers par train', slots:['Marche et voiture','+ Sentier','+ Liaisons','+ Autobus'], earlier:'Avant', thisTrain:'Ce train',
+  ecMsg:'Aidez à ramener le train de passagers sur l’île de Vancouver.', ecSign:'Signez la pétition', ecReplay:'↺ Revoir',
+  aria:'Schéma animé d’une gare. Étape par étape, on ajoute un sentier le long du rail, des sentiers de liaison, des autobus de correspondance et de nouveaux logements près de la gare. La zone desservie s’agrandit à chaque liaison, et chaque train repart avec plus de passagers.',
+  tips:{
+    train:'Les fenêtres du train s’allument de la couleur du moyen utilisé par chaque passager pour se rendre à la gare.',
+    freight:'Les trains de marchandises peuvent partager le corridor avec le service de passagers.',
+    kr:'Débarcadère (K&R) : une bordure de courte durée où l’on dépose les passagers en voiture.',
+    bikes:'Le stationnement pour vélos permet de se rendre au train à vélo et d’y laisser son vélo.',
+    underpass:'Passage inférieur : on accède au quai sans traverser la voie.',
+    busstop:'Arrêt d’autobus : les autobus attendent le train, ce qui permet les correspondances dans les deux sens.',
+    bridge:'Passerelle : une courte travée permet au sentier de franchir un ruisseau que les routes doivent contourner.',
+    row:'Maisons en rangée près du sentier : plus de ménages à une courte marche ou à un court trajet à vélo de la gare.',
+    apt:'Appartements près du corridor : plus de gens qui habitent près du train.',
+    mid:'Immeubles de hauteur moyenne près de la gare : les résidents les plus susceptibles de prendre le train habitent juste à côté.',
+    parkade:'Stationnement étagé : empiler les places libère du terrain près de la gare pour des logements.',
+    lot:'Stationnement incitatif : pour les passagers qui viennent de secteurs sans autre option.',
+    station:'La gare : sa zone desservie dépend de la facilité avec laquelle on peut s’y rendre.',
+    park:'Les parcs le long des sentiers donnent plus de raisons de marcher et de pédaler sur les trajets qui mènent à la gare.',
+    school:'Une école sur un sentier de liaison : des trajets sûrs à pied et à vélo servent aussi les élèves et les familles.',
+    creek:'Les ruisseaux et les ravins séparent souvent les quartiers. Une passerelle peut les relier.',
+    feeder:'Sentier de liaison : relie un quartier à la gare et au sentier le long du rail.',
+    railtrail:'Sentier le long du rail : un sentier à côté d’une voie ferrée active, séparé des rails.',
+    busroute:'Ligne d’autobus de correspondance : étend la portée de la gare au-delà de la distance à pied ou à vélo.',
+    road:'Route : sans autobus ni sentier, la voiture est le seul moyen pratique de se rendre à la gare d’ici.',
+    homeIn:'Logements à portée de la gare grâce aux liaisons affichées jusqu’ici.',
+    homeOut:'Logements hors de la zone desservie : aucun moyen pratique d’atteindre la gare sauf en voiture.',
+    catchment:'Zone ombrée : la zone desservie par la gare, d’où l’on peut raisonnablement prendre le train.'
+  }
+}};
+let lang = params.get('lang') === 'fr' ? 'fr' : 'en';
+const S = () => STR[lang];
+
+/* ======================= geometry ======================= */
+const W = 1000, SH = 660, OY = 40, H = SH + OY, P = {x:500, y:310};
 const rand = (a,b) => a + Math.random()*(b-a);
-const COL = {walk:'#e76f51', bike:'#3b9ad9', bus:'#7b4fc4', auto:'#f2b632', catch:'#2a9d8f', trail:'#d4a95f',
-             road:'#dcd6ca', rail:'#3b3b3b', tie:'#a89b8a', car:'#1d3557', win:'#0e1a2b'};
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const ease = x => 1 - Math.pow(1 - clamp01(x), 3);
+const easeIn = x => Math.pow(clamp01(x), 3);
+const COL = {walk:'#e76f51', bike:'#3b9ad9', bus:'#7b4fc4', auto:'#f2b632', alight:'#ffffff', catch:'#2a9d8f',
+             trail:'#d4a95f', road:'#dcd6ca', rail:'#3b3b3b', tie:'#a89b8a', body:'#7a1f2b', cream:'#efe3c2', win:'#3b1016'};
 
-const STAGES = [
-  {t:'Walking and driving only', p:'Without trail or bus connections, a station draws people within a short walk, plus a few who park or get dropped off.'},
-  {t:'Add a rail-with-trail', p:'A trail beside the tracks lets people cycle and walk to the station, and new townhomes go up along it.'},
-  {t:'Add feeder trails', p:'Neighbourhood trails link homes to the rail-trail and the station, and apartments fill in near the corridor.'},
-  {t:'Add connecting buses', p:'Buses bring in riders from beyond cycling distance. Part of the parking lot becomes a parkade with homes beside it.'}
-];
-const END = {t:'More ways to reach the station = more riders',
-             p:'Every connection widens the catchment, and transit-oriented homes add riders close in. Together they fill the trains.'};
-
-/* ---------- geometry ---------- */
 const V = a => a.map(([x,y]) => ({x,y}));
-function cr(arr, n = 12){ // Catmull-Rom smoothing
+function cr(arr, n = 12){
   const p = V(arr), out = [];
   for (let i = 0; i < p.length - 1; i++){
     const p0 = p[Math.max(i-1,0)], p1 = p[i], p2 = p[i+1], p3 = p[Math.min(i+2,p.length-1)];
@@ -114,8 +260,28 @@ function trace(g, p, d0, d1){
   for (let i = 0; i < p.pts.length; i++) if (p.cum[i] > d0 && p.cum[i] < d1) g.lineTo(p.pts[i].x, p.pts[i].y);
   const e = at(p, d1); g.lineTo(e.x, e.y);
 }
-// reveal a path from its station end outward
-function traceFromEnd(g, p, frac){ trace(g, p, p.len*(1-frac), p.len); }
+const traceFromEnd = (g, p, frac) => trace(g, p, p.len*(1-frac), p.len);
+function segDist(px, py, a, b){
+  const dx = b.x-a.x, dy = b.y-a.y, L = dx*dx+dy*dy || 1;
+  const t = Math.max(0, Math.min(1, ((px-a.x)*dx + (py-a.y)*dy)/L));
+  return Math.hypot(px - (a.x+dx*t), py - (a.y+dy*t));
+}
+// shortest distance from a point to the part of a path that starts at distance d0
+function pathDist(p, x, y, d0 = 0){
+  let best = 1e9;
+  for (let i = 1; i < p.pts.length; i++){
+    if (p.cum[i] < d0) continue;
+    const a = p.cum[i-1] < d0 ? at(p, d0) : p.pts[i-1];
+    const d = segDist(x, y, a, p.pts[i]); if (d < best) best = d;
+  }
+  return best;
+}
+function segIntersect(a, b, c, d){
+  const r = {x:b.x-a.x, y:b.y-a.y}, s = {x:d.x-c.x, y:d.y-c.y}, den = r.x*s.y - r.y*s.x;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c.x-a.x)*s.y - (c.y-a.y)*s.x)/den, u = ((c.x-a.x)*r.y - (c.y-a.y)*r.x)/den;
+  return (t >= 0 && t <= 1 && u >= 0 && u <= 1) ? {x:a.x+r.x*t, y:a.y+r.y*t, ang:Math.atan2(r.y, r.x)} : null;
+}
 
 /* ---------- network ---------- */
 const walkPaths = [
@@ -124,44 +290,72 @@ const walkPaths = [
   [[578,447],[546,410],[512,376],[502,362],[500,318]],
   [[372,452],[444,402],[484,371],[498,362],[500,318]]
 ].map(a => mk(cr(a)));
-
 const rtW = mk(V([[40,362],[497,362],[500,350],[500,318]]));
 const rtE = mk(V([[960,362],[503,362],[500,350],[500,318]]));
-
+const RAILTRAIL = mk(V([[40,362],[960,362]]));
 const feederDefs = [
-  {pts:[[228,184],[290,224],[380,268],[450,298],[492,309]], tail:null,               origin:[225,172]},
-  {pts:[[802,172],[730,214],[630,268],[540,300],[508,309]], tail:null,               origin:[805,160]},
-  {pts:[[158,506],[220,455],[275,400],[305,362]],          tail:[[497,362],[500,350],[500,318]], origin:[150,515]},
-  {pts:[[772,506],[735,450],[700,400],[690,362]],          tail:[[503,362],[500,350],[500,318]], origin:[775,515]}
+  {pts:[[228,184],[290,224],[380,268],[450,298],[492,309]], tail:null, origin:[225,172]},
+  {pts:[[802,172],[730,214],[630,268],[540,300],[508,309]], tail:null, origin:[805,160]},
+  {pts:[[158,506],[220,455],[275,400],[305,362]], tail:[[497,362],[500,350],[500,318]], origin:[150,515]},
+  {pts:[[772,506],[735,450],[700,400],[690,362]], tail:[[503,362],[500,350],[500,318]], origin:[775,515]}
 ];
 const feeders = feederDefs.map(f => {
-  const draw = cr(f.pts);
-  const full = f.tail ? draw.concat(V(f.tail)) : draw;
+  const draw = cr(f.pts), full = f.tail ? draw.concat(V(f.tail)) : draw;
   return {draw:mk(draw), full:mk(full), origin:{x:f.origin[0], y:f.origin[1]}};
 });
-
 const busRoutes = [
   mk(cr([[-30,95],[150,95],[300,122],[420,190],[492,250]])),
   mk(cr([[1030,70],[850,86],[680,135],[570,200],[508,250]])),
   mk(cr([[1030,560],[880,548],[720,520],[600,462],[528,414]]))
 ];
+const BAYS = [{x:492,y:250},{x:528,y:414}];
 const carKR = [
   mk(busRoutes[0].pts.concat(V([[478,258],[460,262]]))),
   mk(busRoutes[1].pts.concat(V([[494,257],[476,261],[464,262]])))
 ];
 const carPark = mk(busRoutes[2].pts.concat(V([[508,416],[488,414]])));
-const towns = [{x:72,y:52},{x:920,y:36},{x:905,y:592}];
+const towns = [{x:72,y:52},{x:920,y:36},{x:905,y:562}];
+const CREEK = mk(cr([[300,-40],[305,30],[290,90],[292,150],[285,215],[282,280],[279,330],[276,390],[262,460],[242,530],[228,600],[220,672]]));
+const shoreY = x => 620 + 7*Math.sin(x/53) + 4*Math.sin(x/17 + 1.3);
 
-/* ---------- houses ---------- */
+const LOT = {x:402, y:385, w:86, h:58};
+const KR  = {x:432, y:255, w:40, h:14};
+const PARK = {x:612, y:420, w:68, h:36};
+const SCHOOL = {x:330, y:182, w:46, h:22};
+const RACKS = [{x:466, y:345, w:24, h:8}, {x:542, y:279, w:18, h:12}];
+const inBox = (x, y, b, m = 0) => x > b.x - m && x < b.x + b.w + m && y > b.y - m && y < b.y + b.h + m;
+
+/* ---------- transit-oriented housing ---------- */
+const TOD = [
+  {req:'trail',  kind:'row', x:300, y:388, w:58, h:11}, {req:'trail', kind:'row', x:642, y:388, w:58, h:11},
+  {req:'trail',  kind:'row', x:318, y:272, w:58, h:11}, {req:'trail', kind:'row', x:624, y:274, w:58, h:11},
+  {req:'trail',  kind:'row', x:200, y:388, w:50, h:11}, {req:'trail', kind:'row', x:750, y:388, w:50, h:11},
+  {req:'feeder', kind:'apt', x:346, y:398, w:32, h:22}, {req:'feeder', kind:'apt', x:586, y:392, w:34, h:22},
+  {req:'feeder', kind:'apt', x:390, y:232, w:30, h:22}, {req:'feeder', kind:'apt', x:582, y:236, w:30, h:22},
+  {req:'bus', kind:'mid', x:398, y:258, w:26, h:28}, {req:'bus', kind:'mid', x:566, y:262, w:24, h:26},
+  {req:'bus', kind:'parkade', x:404, y:387, w:34, h:54},
+  {req:'bus', kind:'mid', x:446, y:387, w:38, h:24}, {req:'bus', kind:'mid', x:446, y:415, w:38, h:26}
+];
+TOD.forEach((b, i) => { b.i = i; });
+const PARKADE = TOD.find(b => b.kind === 'parkade');
+TOD.forEach(b => {
+  const cx = b.x + b.w/2, cy = b.y + b.h/2;
+  b.path = cy < P.y
+    ? mk(V([[cx, cy], [cx + (500 - cx)*0.6, 296], [500 + Math.sign(cx-500)*6, 308]]))
+    : mk(V([[cx, cy], [cx, 362 + (cy > 400 ? 0 : 6)], [500, 366], [500, 318]]));
+});
+const SITES = TOD.concat([LOT, KR, PARK, SCHOOL]);
+
+/* ---------- detached houses ---------- */
 const HOUSE_COLS = ['#c9b79c','#b8a58a','#d6c5a8','#a99a84','#bfae93'];
-const clusters = [];
+const houses = [];
 const nearRoad = (x, y, r) => busRoutes.some(rt => rt.pts.some(p => Math.hypot(x-p.x, y-p.y) < r));
 function houseOK(x, y){
-  return x > 8 && x < W-8 && y > 10 && y < H-6 &&
-    !(y > 288 && y < 380) &&                                   // rail corridor, platform, rail-trail
-    Math.hypot(x - P.x, y - 285) > 46 &&                       // station building
-    !nearRoad(x, y, 11) &&
-    clusters.every(h => Math.hypot(x - h.x, y - h.y) > 11);
+  return x > 8 && x < W-8 && y > 14 && y < shoreY(x) - 12 &&
+    !(y > 288 && y < 380) && Math.hypot(x - P.x, y - 285) > 46 &&
+    !nearRoad(x, y, 11) && pathDist(CREEK, x, y) > 12 &&
+    !SITES.some(b => inBox(x, y, b, 8)) &&
+    houses.every(h => Math.hypot(x - h.x, y - h.y) > 11);
 }
 function cluster(cx, cy, n, spread){
   let placed = 0, tries = 0;
@@ -169,374 +363,532 @@ function cluster(cx, cy, n, spread){
     const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*spread;
     const x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r*0.75;
     if (!houseOK(x, y)) continue;
-    clusters.push({x, y, c:HOUSE_COLS[placed % HOUSE_COLS.length]}); placed++;
+    houses.push({x, y, c:HOUSE_COLS[placed % HOUSE_COLS.length], cov:false, covAt:-9, win:Math.random() < 0.6});
+    placed++;
   }
 }
-// homes within walking distance of the station
 [[418,214],[604,222],[372,262],[630,268],[578,452],[412,448],[352,410],[650,410],[500,470],[455,205],[545,205],
-  [468,250],[532,250],[420,425],[585,425],[530,398],[470,398],[392,300],[610,300]]
-  .forEach(([x,y]) => cluster(x, y, 7, 24));
+ [468,250],[532,250],[420,425],[585,425],[530,398],[470,398],[392,300],[610,300]].forEach(([x,y]) => cluster(x, y, 7, 24));
 feeders.forEach(f => cluster(f.origin.x, f.origin.y, 8, 32));
 cluster(62,404,6,26); cluster(938,404,6,26);
 towns.forEach(t => cluster(t.x, t.y, 13, 46));
-clusters.sort((a,b) => a.y - b.y);
+houses.sort((a,b) => a.y - b.y);
 
-/* ---------- transit-oriented housing that appears stage by stage ---------- */
-// kind: 'row' = townhouse row, 'apt' = low-rise apartments, 'mid' = mid-rise
-const TOD = [
-  // stage 1: townhouses along the rail-with-trail
-  {s:1, kind:'row', x:300, y:388, w:58, h:11}, {s:1, kind:'row', x:642, y:388, w:58, h:11},
-  {s:1, kind:'row', x:318, y:272, w:58, h:11}, {s:1, kind:'row', x:624, y:274, w:58, h:11},
-  {s:1, kind:'row', x:200, y:388, w:50, h:11}, {s:1, kind:'row', x:750, y:388, w:50, h:11},
-  // stage 2: low-rise apartments where feeder trails meet the corridor
-  {s:2, kind:'apt', x:346, y:398, w:32, h:22}, {s:2, kind:'apt', x:586, y:392, w:34, h:22},
-  {s:2, kind:'apt', x:390, y:232, w:30, h:22}, {s:2, kind:'apt', x:582, y:236, w:30, h:22},
-  // stage 3: mid-rise beside the station and bus bays
-  {s:3, kind:'mid', x:398, y:258, w:26, h:28}, {s:3, kind:'mid', x:566, y:262, w:24, h:26},
-  // stage 3: part of the park-and-ride lot becomes a parkade plus homes
-  {s:3, kind:'parkade', x:404, y:387, w:34, h:54}, {s:3, kind:'mid', x:446, y:387, w:38, h:24}, {s:3, kind:'mid', x:446, y:415, w:38, h:26}
-];
-const LOT = {x:402, y:385, w:86, h:58};          // park-and-ride surface lot
-const KR  = {x:432, y:255, w:40, h:14};          // kiss-and-ride drop-off curb
-const SITES = TOD.concat([LOT, KR]);
-// keep TOD lots clear of any detached houses that landed there
-for (let i = clusters.length - 1; i >= 0; i--){
-  const h = clusters[i];
-  if (SITES.some(b => h.x > b.x - 8 && h.x < b.x + b.w + 8 && h.y > b.y - 8 && h.y < b.y + b.h + 10)) clusters.splice(i, 1);
-}
-// walking routes from the new homes to the platform
-TOD.forEach(b => {
-  const cx = b.x + b.w/2, cy = b.y + b.h/2;
-  b.path = cy < P.y
-    ? mk(V([[cx, cy], [cx + (500 - cx)*0.6, 296], [500 + Math.sign(cx-500)*6, 308]]))
-    : mk(V([[cx, cy], [cx, 362 + (cy > 400 ? 0 : 6)], [500, 366], [500, 318]]));
-});
-
-/* ---------- faded forest base map (static, drawn once per resize) ---------- */
-const FOREST_FILL = ['#e3eadb','#dde6d3','#e8eee1','#d9e3cd'];
-const forestTrees = [];
-(function plantForest(){
-  const step = 10;
-  for (let gy = 4; gy < H; gy += step*0.86){
-    for (let gx = (Math.round(gy/step) % 2 ? step/2 : 0); gx < W + step; gx += step){
-      const x = gx + rand(-3,3), y = gy + rand(-3,3);
-      if (y > 294 && y < 378) continue;                         // cleared rail corridor
-      if (Math.hypot(x - P.x, y - 285) < 44) continue;          // station grounds
-      if (nearRoad(x, y, 12)) continue;
-      if (clusters.some(h => Math.hypot(x - h.x, y - h.y) < 15)) continue;
-      if (SITES.some(b => x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6)) continue;
-      forestTrees.push({x, y, r:rand(3.4, 5.6), c:FOREST_FILL[(Math.random()*FOREST_FILL.length)|0]});
-    }
+/* ---------- bridges where trails cross the creek ---------- */
+function crossings(path, layer){
+  const out = [];
+  for (let i = 1; i < path.pts.length; i++) for (let j = 1; j < CREEK.pts.length; j++){
+    const hit = segIntersect(path.pts[i-1], path.pts[i], CREEK.pts[j-1], CREEK.pts[j]);
+    if (hit && !out.some(o => Math.hypot(o.x-hit.x, o.y-hit.y) < 10)) out.push({...hit, layer});
   }
-})();
-const baseMap = document.createElement('canvas'), bctx = baseMap.getContext('2d');
-function buildBaseMap(scale){
-  baseMap.width = Math.round(W*scale); baseMap.height = Math.round(H*scale);
-  const g = bctx; g.setTransform(scale,0,0,scale,0,0);
-  g.fillStyle = '#f0f2e9'; g.fillRect(0,0,W,H);                // forest-floor tint
-  g.fillStyle = '#f5f1e6';                                      // cleared corridor
-  g.fillRect(0, 294, W, 84);
-  g.lineWidth = 0.7;
-  for (const tr of forestTrees){
-    g.fillStyle = tr.c; g.strokeStyle = 'rgba(150,175,135,.32)';
-    g.beginPath(); g.arc(tr.x, tr.y, tr.r, 0, Math.PI*2); g.fill(); g.stroke();
-  }
+  return out;
 }
+const BRIDGES = [].concat(crossings(RAILTRAIL, 'trail'), ...feeders.map(f => crossings(f.draw, 'feeder')));
+const RAIL_X_CREEK = (() => { const h = crossings(mk(V([[0,330],[W,330]])), 'rail'); return h.length ? h[0].x : 279; })();
 
-/* ---------- timeline ---------- */
+/* ======================= state ======================= */
 const ARR0 = 5.6, ARR1 = 7.0, DEP0 = 8.8, DEP1 = 10.2, ARRIVE_BY = 7.0;
-const dur = s => s < 3 ? 10.6 : 14.2;
-const CAR_W = 66, GAP = 4, NCARS = 6, TRAIN_LEN = NCARS*CAR_W + (NCARS-1)*GAP, STOP_FRONT = P.x + TRAIN_LEN/2;
-const WIN_PER_CAR = 16, MAXW = NCARS*WIN_PER_CAR;
+const END_AT = DEP1 + 0.3;
+const dur = () => mode === 'tour' && stage === 3 ? 17.5 : 10.6;
+const CAR_W = 66, GAP = 4, NCARS = 6, TL = NCARS*CAR_W + (NCARS-1)*GAP, WIN_PER_CAR = 16, MAXW = NCARS*WIN_PER_CAR;
+const LAYERS = ['trail','feeder','bus','tod','cars'];
 
-let stage = 0, t = 0, agents = [], waiting = [], train = [], boardAcc = 0, boardRate = 0, dwellInit = false;
-let stageRiders = [], recorded = false, parkedArrivals = 0;
+let mode = 'tour', stage = 0, t = 0, clock = 0, cycleStart = 0, cycleNo = 0;
+let layers = {trail:false, feeder:false, bus:false, tod:true, cars:true};
+const onAt = {walk:0, trail:0, feeder:0, bus:0, tod:0, cars:0};
+let agents = [], waiting = [], boarders = [], train = [], boardAcc = 0, alighted = false, recorded = false;
+let stageTrains = [], history = [];
+const SLOTS = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 44; c++) SLOTS.push({x:413 + c*4, y:304 + r*4.5, used:false});
 
-function addAgent(path, speed, type, opts = {}){
-  const start = opts.start || 0, travel = (path.len - start)/speed;
-  const sp = travel > ARRIVE_BY - 0.4 ? (path.len - start)/(ARRIVE_BY - 0.4) : speed;
-  const tr = (path.len - start)/sp;
-  agents.push({path, speed:sp, d:start, t0:rand(0, Math.max(0, ARRIVE_BY - tr)), type,
-               riders:opts.riders || 1, done:false, kr:!!opts.kr, park:!!opts.park, phase:'go', wait:0});
+function setLayer(k, on){
+  if (layers[k] === on) return;
+  layers[k] = on; if (on) onAt[k] = clock;
 }
-function planStage(s){
+function grow(k){
+  if (k === 'walk') return mode === 'tour' ? ease((clock - onAt.walk)/2) : 1;
+  return layers[k] ? ease((clock - onAt[k])/2) : 0;
+}
+const fadeOut = () => mode === 'tour' && stage === 3 ? clamp01((dur() - t)/0.9) : 1;
+const todOn = b => layers.tod && layers[b.req];
+const todStart = b => Math.max(onAt[b.req], onAt.tod) + 0.6 + (b.i % 6)*0.18;
+const todRise = b => todOn(b) ? ease((clock - todStart(b) - 1.0)/1.3) : 0;
+const dir = () => cycleNo % 2 ? -1 : 1;
+
+function addAgent(path, speed, type, o = {}){
+  const start = o.start || 0, minT = o.minT || 0, avail = ARRIVE_BY - 0.3 - minT;
+  if (avail <= 0.5) return;
+  const sp = Math.max(speed, (path.len - start)/avail), tr = (path.len - start)/sp;
+  agents.push({path, speed:sp, d:start, t0:o.t0 != null ? o.t0 : rand(minT, Math.max(minT, ARRIVE_BY - 0.3 - tr)), type,
+    riders:o.riders != null ? o.riders : 1, kr:!!o.kr, park:!!o.park, hold:!!o.hold, phase:'go', wait:0, done:false,
+    seed:Math.random()*10});
+}
+function planCycle(){
   agents = [];
   for (let i = 0; i < 9; i++) addAgent(walkPaths[i % 4], 30, 'walk');
-  const built = TOD.filter(b => b.s <= s), nTod = [0,3,6,10][s];
-  for (let i = 0; i < nTod; i++) addAgent(built[(Math.random()*built.length)|0].path, 30, 'walk');
-  if (s >= 1){
+  if (layers.tod){
+    const n = {trail:3, feeder:3, bus:4};
+    ['trail','feeder','bus'].forEach(k => {
+      if (!layers[k]) return;
+      const built = TOD.filter(b => b.req === k && b.kind !== 'parkade');
+      for (let i = 0; i < n[k]; i++){
+        const b = built[(Math.random()*built.length)|0];
+        addAgent(b.path, 30, 'walk', {minT:Math.max(0, todStart(b) + 2.4 - cycleStart)});
+      }
+    });
+  }
+  if (layers.trail){
     for (let i = 0; i < 5; i++){ addAgent(rtW, 120, 'bike'); addAgent(rtE, 120, 'bike'); }
     addAgent(rtW, 34, 'walk', {start:290}); addAgent(rtE, 34, 'walk', {start:290}); addAgent(rtW, 34, 'walk', {start:330});
   }
-  if (s >= 2){
-    feeders.forEach(f => {
-      for (let i = 0; i < 3; i++) addAgent(f.full, 120, 'bike');
-      addAgent(f.full, 34, 'walk', {start:f.full.len*0.62});
-    });
+  if (layers.feeder) feeders.forEach(f => {
+    for (let i = 0; i < 3; i++) addAgent(f.full, 120, 'bike');
+    addAgent(f.full, 34, 'walk', {start:f.full.len*0.62});
+  });
+  if (layers.bus) busRoutes.forEach(r => addAgent(r, 165, 'bus', {riders:8, hold:true, t0:rand(0.3, 1.6)}));
+  if (layers.cars){
+    carKR.forEach(r => { addAgent(r, 150, 'auto', {kr:true}); addAgent(r, 150, 'auto', {kr:true}); });
+    for (let i = 0; i < 3; i++) addAgent(carPark, 150, 'auto', {park:true});
   }
-  if (s >= 3) busRoutes.forEach(r => addAgent(r, 165, 'bus', {riders:8}));
-  // cars are part of every stage: drop-offs at the kiss and ride, plus a few park-and-ride trips
-  carKR.forEach(r => { addAgent(r, 150, 'auto', {kr:true}); addAgent(r, 150, 'auto', {kr:true}); });
-  for (let i = 0; i < 3; i++) addAgent(carPark, 150, 'auto', {park:true});
 }
-function start(s){
-  if (s === 0) stageRiders = [];
-  stage = s; t = 0; parkedArrivals = 0; waiting = []; train = []; boardAcc = 0; dwellInit = false; recorded = false;
-  planStage(s); updateUI();
+let parkedArrivals = 0;
+function newCycle(){
+  t = 0; cycleStart = clock; cycleNo++;
+  waiting = []; boarders = []; train = []; boardAcc = 0; alighted = false; recorded = false; parkedArrivals = 0;
+  SLOTS.forEach(s => s.used = false);
+  planCycle();
+}
+function startStage(s){
+  mode = 'tour'; stage = s;
+  if (s === 0){ stageTrains = []; onAt.walk = clock; }
+  setLayer('trail', s >= 1); setLayer('feeder', s >= 2); setLayer('bus', s >= 3);
+  setLayer('tod', true); setLayer('cars', true);
+  newCycle(); renderUI();
 }
 
+/* ---------- simulation ---------- */
+function freeSlot(){ const s = SLOTS.find(s => !s.used) || SLOTS[SLOTS.length-1]; s.used = true; return s; }
+function trainCentre(){
+  const d = dir(), from = d > 0 ? -TL/2 - 40 : W + TL/2 + 40, to = d > 0 ? W + TL/2 + 80 : -TL/2 - 80;
+  if (t < ARR0) return null;
+  if (t < ARR1) return from + (500 - from)*ease((t - ARR0)/(ARR1 - ARR0));
+  if (t < DEP0) return 500;
+  if (t < DEP1 + 0.6) return 500 + (to - 500)*easeIn((t - DEP0)/(DEP1 - DEP0));
+  return null;
+}
+const doors = () => { const out = []; const left0 = 500 - TL/2;
+  for (let c = 0; c < NCARS; c++){ const x = left0 + c*(CAR_W + GAP); out.push(x + 17, x + 49); } return out; };
+function spawnAlighters(){
+  const n = 6 + (layers.trail ? 2 : 0) + (layers.feeder ? 2 : 0) + (layers.bus ? 4 : 0), ds = doors();
+  for (let i = 0; i < n; i++){
+    const dx = ds[(Math.random()*ds.length)|0], r = Math.random();
+    let pts;
+    if (layers.bus && r < 0.35){
+      pts = i % 2 ? [[dx,321],[dx,309],[500,300],[492,262]] : [[dx,321],[dx,312],[500,312],[500,318],[500,366],[520,408]];
+      pts = V(pts);
+    } else if (r < 0.7){
+      const w = walkPaths[i % 2]; pts = V([[dx,321],[dx,309]]).concat(w.pts.slice().reverse());
+    } else {
+      const w = walkPaths[2 + (i % 2)]; pts = V([[dx,321],[dx,312],[500,312]]).concat(w.pts.slice().reverse());
+    }
+    agents.push({path:mk(pts), speed:rand(32,42), d:0, t0:t + i*0.08, type:'alight', riders:0, phase:'go', done:false, seed:Math.random()*10});
+  }
+}
 function update(dt){
-  t += dt;
-  if (t >= dur(stage)){ start(stage < 3 ? stage + 1 : 0); return; }
+  clock += dt; t += dt;
+  if (t >= dur()){
+    if (mode === 'tour') startStage(stage < 3 ? stage + 1 : 0); else newCycle();
+    return;
+  }
   for (const a of agents){
     if (a.done || t < a.t0) continue;
     if (a.phase === 'stop'){ a.wait -= dt; if (a.wait <= 0) a.phase = 'back'; continue; }
+    if (a.phase === 'hold'){ if (t >= DEP0 + 0.5) a.phase = 'back'; continue; }
     if (a.phase === 'back'){ a.d -= a.speed*dt; if (a.d <= 0) a.done = true; continue; }
     a.d += a.speed*dt;
     if (a.d >= a.path.len){
       a.d = a.path.len;
-      for (let i = 0; i < a.riders; i++) waiting.push(a.type);
+      for (let i = 0; i < a.riders; i++) waiting.push({type:a.type, slot:freeSlot()});
       if (a.kr){ a.phase = 'stop'; a.wait = 0.9; }
+      else if (a.hold){ a.phase = 'hold'; }
       else { a.done = true; if (a.park) parkedArrivals++; }
     }
   }
-  if (t >= ARR1 && t < DEP0){
-    if (!dwellInit){ dwellInit = true; boardRate = Math.max(10, waiting.length/1.1); }
-    boardAcc += boardRate*dt;
-    while (boardAcc >= 1 && waiting.length && train.length < MAXW){ train.push(waiting.shift()); boardAcc--; }
+  if (t >= ARR1 + 0.15 && !alighted){ alighted = true; spawnAlighters(); }
+  if (t >= ARR1 + 0.2 && t < DEP0 - 0.5){
+    const rate = Math.max(10, (waiting.length + 2)/1.0);
+    boardAcc += rate*dt;
+    while (boardAcc >= 1 && waiting.length && train.length + boarders.length < MAXW){
+      const w = waiting.shift(); w.slot.used = false; boardAcc--;
+      const ds = doors(); let best = ds[0]; ds.forEach(x => { if (Math.abs(x - w.slot.x) < Math.abs(best - w.slot.x)) best = x; });
+      boarders.push({type:w.type, x0:w.slot.x, y0:w.slot.y, x1:best, start:clock});
+    }
   }
-  if (t >= DEP0 && !recorded){ recorded = true; stageRiders[stage] = train.length; }
-  if (stage === 3 && t > DEP1 - 0.2 && !endShown){ endShown = true; setCap(END); }
+  for (let i = boarders.length - 1; i >= 0; i--) if (clock - boarders[i].start >= 0.45){ train.push(boarders[i].type); boarders.splice(i, 1); }
+  if (t >= DEP0 && !recorded){
+    recorded = true;
+    if (mode === 'tour') stageTrains[stage] = train.slice();
+    else { history.push(train.slice()); if (history.length > 3) history.shift(); }
+  }
+  if (mode === 'tour' && stage === 3) setEnd(t >= END_AT);
+  else setEnd(false);
+  if (mode === 'tour' && stage === 3 && t > DEP1 - 0.2 && !endCapShown){ endCapShown = true; setCap(S().end); }
 }
-let endShown = false;
+let endCapShown = false;
 
-/* ---------- drawing ---------- */
+/* ---------- coverage of homes ---------- */
+function covered(x, y){
+  const gw = grow('walk'); if (Math.hypot(x - 500, y - 320) < 128*gw) return true;
+  const f = fadeOut(); if (f < 0.4) return false;
+  const gt = grow('trail');
+  if (gt > 0 && segDist(x, y, {x:500 - 460*gt, y:362}, {x:500 + 460*gt, y:362}) < 56) return true;
+  const gf = grow('feeder');
+  if (gf > 0) for (const fd of feeders){
+    if (Math.hypot(x - fd.origin.x, y - fd.origin.y) < 66*gf) return true;
+    if (pathDist(fd.draw, x, y, fd.draw.len*(1 - gf)) < 56) return true;
+  }
+  const gb = grow('bus');
+  if (gb > 0){
+    for (const tw of towns) if (Math.hypot(x - tw.x, y - tw.y) < 82*gb) return true;
+    for (const r of busRoutes) if (pathDist(r, x, y, r.len*(1 - gb)) < 60) return true;
+  }
+  return false;
+}
+function updateCoverage(){
+  for (const h of houses){
+    const c = covered(h.x, h.y);
+    if (c && !h.cov){ h.cov = true; h.covAt = clock; } else if (!c) h.cov = false;
+  }
+}
+
+/* ======================= drawing ======================= */
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
+const baseMap = document.createElement('canvas'), bctx = baseMap.getContext('2d');
 let scale = 1;
+const sceneT = g => g.setTransform(scale, 0, 0, scale, 0, OY*scale);
+
+/* ---------- static base map: forest, mountains, creek, water ---------- */
+const FOREST = ['#e1e9d8','#dbe5d0','#e7ede0','#d6e1ca'];
+const forest = [];
+(function plant(){
+  const step = 10;
+  for (let gy = 4; gy < SH; gy += step*0.86){
+    for (let gx = (Math.round(gy/step) % 2 ? step/2 : 0); gx < W + step; gx += step){
+      const x = gx + rand(-3,3), y = gy + rand(-3,3);
+      if (y > shoreY(x) - 7) continue;
+      if (y > 294 && y < 378) continue;
+      if (Math.hypot(x - P.x, y - 285) < 44) continue;
+      if (nearRoad(x, y, 12) || pathDist(CREEK, x, y) < 9) continue;
+      if (houses.some(h => Math.hypot(x - h.x, y - h.y) < 15)) continue;
+      if (SITES.some(b => inBox(x, y, b, 6))) continue;
+      forest.push({x, y, r:rand(3.6, 5.6), c:FOREST[(Math.random()*FOREST.length)|0], fir:Math.random() < 0.72});
+    }
+  }
+  forest.sort((a,b) => a.y - b.y);
+})();
+function ridge(base, amp, seed){
+  // a ridgeline made of overlapping peaks
+  const peaks = []; for (let x = -40; x < W + 80; x += 70 + ((x*seed) % 40)) peaks.push({x:x + rand(-15,15), h:rand(0.45,1), w:rand(45,85)});
+  const pts = [];
+  for (let x = -10; x <= W + 10; x += 5){
+    let m = 0; for (const p of peaks) m = Math.max(m, p.h*Math.max(0, 1 - Math.abs(x - p.x)/p.w));
+    pts.push([x, base - amp*m + 2*Math.sin(x/9 + seed)]);
+  }
+  return pts;
+}
+const RIDGE_BACK = ridge(4, 44, 1.7), RIDGE_FRONT = ridge(16, 30, 4.2);
+function buildBaseMap(){
+  baseMap.width = Math.round(W*scale); baseMap.height = Math.round(H*scale);
+  const g = bctx; sceneT(g);
+  g.fillStyle = '#eef1e6'; g.fillRect(0, -OY, W, H);
+  g.fillStyle = '#f5f1e6'; g.fillRect(0, 294, W, 84);
+  // forest: pale conifers and a few broadleaf trees, like a plan's base map
+  g.lineWidth = 0.6;
+  for (const tr of forest){
+    g.fillStyle = tr.c; g.strokeStyle = 'rgba(140,165,125,.35)';
+    g.beginPath();
+    if (tr.fir){
+      const r = tr.r;
+      g.moveTo(tr.x, tr.y - r*1.55); g.lineTo(tr.x + r*0.95, tr.y + r*0.75); g.lineTo(tr.x - r*0.95, tr.y + r*0.75); g.closePath();
+    } else g.arc(tr.x, tr.y, tr.r, 0, Math.PI*2);
+    g.fill(); g.stroke();
+  }
+  // mountains on the horizon
+  const drawRidge = (pts, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(-10, 30);
+    pts.forEach(([x,y]) => g.lineTo(x, y)); g.lineTo(W + 10, 30); g.closePath(); g.fill(); };
+  g.save(); g.beginPath(); g.rect(0, -OY, W, OY + 30); g.clip();
+  const sky = g.createLinearGradient(0, -OY, 0, 20); sky.addColorStop(0, '#e3ecf0'); sky.addColorStop(1, '#f1f4f2');
+  g.fillStyle = sky; g.fillRect(0, -OY, W, OY + 20);
+  drawRidge(RIDGE_BACK, '#c4d0d9');
+  // snow on the higher peaks
+  g.fillStyle = 'rgba(255,255,255,.75)';
+  RIDGE_BACK.forEach(([x,y], i) => { if (y < -26 && i % 2 === 0){ g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7, y + 6); g.lineTo(x - 7, y + 6); g.fill(); } });
+  drawRidge(RIDGE_FRONT, '#adbdc8');
+  const fadeG = g.createLinearGradient(0, 14, 0, 30);
+  fadeG.addColorStop(0, 'rgba(238,241,230,0)'); fadeG.addColorStop(1, 'rgba(238,241,230,0.9)');
+  g.fillStyle = fadeG; g.fillRect(0, 14, W, 16);
+  g.restore();
+  // creek
+  g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = '#8db8cc'; g.lineWidth = 8; g.beginPath(); trace(g, CREEK, 0, CREEK.len); g.stroke();
+  g.strokeStyle = '#a8cfdf'; g.lineWidth = 5; g.beginPath(); trace(g, CREEK, 0, CREEK.len); g.stroke();
+  // water along the bottom edge
+  g.fillStyle = '#e8ddc4'; g.beginPath(); g.moveTo(0, shoreY(0) - 3);
+  for (let x = 0; x <= W; x += 6) g.lineTo(x, shoreY(x) - 3);
+  g.lineTo(W, SH); g.lineTo(0, SH); g.closePath(); g.fill();
+  g.fillStyle = '#b9d6e3'; g.beginPath(); g.moveTo(0, shoreY(0));
+  for (let x = 0; x <= W; x += 6) g.lineTo(x, shoreY(x));
+  g.lineTo(W, SH); g.lineTo(0, SH); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2;
+  for (let k = 0; k < 26; k++){
+    const x = (k*97) % W + 20, y = shoreY(x) + 9 + (k % 3)*9;
+    if (y > SH - 3) continue;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 7, y - 3, x + 14, y); g.stroke();
+  }
+}
 function resize(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 800;
   scale = w/W*dpr;
   cv.width = off.width = Math.round(W*scale);
   cv.height = off.height = Math.round(H*scale);
-  buildBaseMap(scale);
+  buildBaseMap();
 }
-new ResizeObserver(resize).observe(cv); resize();
 
-const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-const easeIn = x => x < 0 ? 0 : x > 1 ? 1 : x*x*x;
-const COLOR = {walk:COL.walk, bike:COL.bike, bus:COL.bus, auto:COL.auto};
-
-function grow(s){ // reveal amount for a layer belonging to stage s
-  if (stage < s) return 0;
-  return stage > s ? 1 : ease(t/2.0);
-}
-function fadeOut(){ return stage === 3 ? Math.max(0, Math.min(1, (dur(3) - t)/0.9)) : 1; }
-
+/* ---------- layers ---------- */
 function drawCatchment(){
-  const g = octx;
-  g.setTransform(scale,0,0,scale,0,0);
-  g.clearRect(0,0,W,H);
+  const g = octx; sceneT(g);
+  g.clearRect(0, -OY, W, H);
   g.fillStyle = g.strokeStyle = COL.catch; g.lineCap = g.lineJoin = 'round';
-  // stage 0: walk circle
-  const g0 = grow(0);
-  g.beginPath(); g.arc(P.x, P.y+10, 128*g0, 0, Math.PI*2); g.fill();
-  const f = fadeOut();
-  g.globalAlpha = f;
-  const g1 = grow(1);
-  if (g1 > 0){
-    g.lineWidth = 112; g.beginPath(); g.moveTo(500 - 460*g1, 362); g.lineTo(500 + 460*g1, 362); g.stroke();
-  }
-  const g2 = grow(2);
-  if (g2 > 0){
-    g.lineWidth = 112;
-    feeders.forEach(fd => { g.beginPath(); traceFromEnd(g, fd.draw, g2); g.stroke();
-      g.beginPath(); g.arc(fd.origin.x, fd.origin.y, 66*g2, 0, Math.PI*2); g.fill(); });
-  }
-  const g3 = grow(3);
-  if (g3 > 0){
-    g.lineWidth = 120;
-    busRoutes.forEach(r => { g.beginPath(); traceFromEnd(g, r, g3); g.stroke(); });
-    towns.forEach(tw => { g.beginPath(); g.arc(tw.x, tw.y, 82*g3, 0, Math.PI*2); g.fill(); });
-  }
+  g.beginPath(); g.arc(500, 320, 128*grow('walk'), 0, Math.PI*2); g.fill();
+  g.globalAlpha = fadeOut();
+  const gt = grow('trail');
+  if (gt > 0){ g.lineWidth = 112; g.beginPath(); g.moveTo(500 - 460*gt, 362); g.lineTo(500 + 460*gt, 362); g.stroke(); }
+  const gf = grow('feeder');
+  if (gf > 0){ g.lineWidth = 112;
+    feeders.forEach(fd => { g.beginPath(); traceFromEnd(g, fd.draw, gf); g.stroke();
+      g.beginPath(); g.arc(fd.origin.x, fd.origin.y, 66*gf, 0, Math.PI*2); g.fill(); }); }
+  const gb = grow('bus');
+  if (gb > 0){ g.lineWidth = 120;
+    busRoutes.forEach(r => { g.beginPath(); traceFromEnd(g, r, gb); g.stroke(); });
+    towns.forEach(tw => { g.beginPath(); g.arc(tw.x, tw.y, 82*gb, 0, Math.PI*2); g.fill(); }); }
   g.globalAlpha = 1;
-  ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(off, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 0.3; ctx.drawImage(off, 0, 0); ctx.restore();
 }
-
-function drawRoads(){
-  ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.strokeStyle = COL.road; ctx.lineWidth = 10;
-  busRoutes.forEach(r => { ctx.beginPath(); trace(ctx, r, 0, r.len); ctx.stroke(); });
-  // driveways to the park-and-ride lot and the kiss-and-ride curb
-  ctx.lineWidth = 9;
-  ctx.beginPath(); ctx.moveTo(528, 414); ctx.lineTo(LOT.x + LOT.w - 2, 414); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(492, 250); ctx.lineTo(KR.x + KR.w - 4, KR.y + 7); ctx.stroke();
-  const g3 = grow(3);
-  if (g3 > 0){
-    ctx.save(); ctx.globalAlpha = fadeOut(); ctx.strokeStyle = COL.bus; ctx.lineWidth = 3; ctx.setLineDash([9,7]);
-    busRoutes.forEach(r => { ctx.beginPath(); traceFromEnd(ctx, r, g3); ctx.stroke(); });
-    ctx.restore();
-    ctx.save(); ctx.globalAlpha = fadeOut()*g3;
-    [[492,250],[528,414]].forEach(([x,y]) => { ctx.fillStyle = '#fff'; ctx.strokeStyle = COL.bus; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(x-13, y-7, 26, 14, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = COL.bus; ctx.font = '700 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('BUS', x, y+0.5); });
-    label('Bus route', 190, 82, COL.bus, g3*fadeOut());
-    ctx.restore();
-  }
-}
-
-function drawTrails(){
-  ctx.lineCap = ctx.lineJoin = 'round';
-  const g1 = grow(1), f = fadeOut();
-  if (g1 > 0){
-    ctx.save(); ctx.globalAlpha = f;
-    ctx.strokeStyle = COL.trail; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(500 - 460*g1, 362); ctx.lineTo(500 + 460*g1, 362); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.setLineDash([6,6]);
-    ctx.beginPath(); ctx.moveTo(500 - 460*g1, 362); ctx.lineTo(500 + 460*g1, 362); ctx.stroke();
-    ctx.restore();
-    label('Rail-with-trail', 120, 347, '#9a7330', g1*f);
-  }
-  const g2 = grow(2);
-  if (g2 > 0){
-    ctx.save(); ctx.globalAlpha = f; ctx.strokeStyle = COL.trail; ctx.lineWidth = 4.5; ctx.setLineDash([7,4]);
-    feeders.forEach(fd => { ctx.beginPath(); traceFromEnd(ctx, fd.draw, g2); ctx.stroke(); });
-    ctx.restore();
-    label('Feeder trail', 300, 236, '#9a7330', g2*f);
-  }
-  // path from the south side to the underpass entrance (stops short of the tracks)
-  ctx.strokeStyle = '#c9c2b4'; ctx.lineWidth = 4; ctx.setLineDash([]);
-  ctx.beginPath(); ctx.moveTo(500, 366); ctx.lineTo(500, UNDER_BOT); ctx.stroke();
-}
-
 function label(text, x, y, color, alpha){
   if (alpha <= 0) return;
   ctx.save(); ctx.globalAlpha = alpha; ctx.font = '600 12px system-ui,sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const w = ctx.measureText(text).width;
-  ctx.fillStyle = 'rgba(251,248,241,.9)'; ctx.beginPath(); ctx.roundRect(x-5, y-9, w+10, 18, 5); ctx.fill();
+  ctx.fillStyle = 'rgba(251,248,241,.92)'; ctx.beginPath(); ctx.roundRect(x-5, y-9, w+10, 18, 5); ctx.fill();
   ctx.fillStyle = color; ctx.fillText(text, x, y+0.5); ctx.restore();
 }
-
+function drawParkSchool(){
+  const p = PARK;
+  ctx.fillStyle = '#cfe3bd'; ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 8); ctx.fill();
+  ctx.strokeStyle = '#e9dfc5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x + p.w/2, p.y + p.h/2, p.w/2 - 10, p.h/2 - 8, 0, 0, Math.PI*2); ctx.stroke();
+  [[p.x+9,p.y+9],[p.x+59,p.y+10],[p.x+12,p.y+28],[p.x+56,p.y+27],[p.x+34,p.y+18]].forEach(([x,y], i) => {
+    ctx.fillStyle = i === 4 ? '#e8c27a' : '#8fb57a'; ctx.beginPath(); ctx.arc(x, y, i === 4 ? 4 : 5, 0, Math.PI*2); ctx.fill(); });
+  const s = SCHOOL;
+  ctx.fillStyle = '#bcd9a8'; ctx.beginPath(); ctx.roundRect(s.x + 28, s.y + 2, 18, 20, 3); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 0.8; ctx.strokeRect(s.x + 31, s.y + 5, 12, 14);
+  ctx.fillStyle = '#e6d6b2'; ctx.fillRect(s.x, s.y + 4, 26, 15);
+  ctx.fillStyle = '#9c4a33'; ctx.fillRect(s.x, s.y + 2, 26, 4);
+  ctx.fillStyle = '#7a6a55'; ctx.fillRect(s.x + 22, s.y - 8, 1, 11);
+  ctx.fillStyle = '#d6453b'; ctx.fillRect(s.x + 23, s.y - 8, 6, 4);
+}
+function drawRoads(){
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.strokeStyle = COL.road; ctx.lineWidth = 10;
+  busRoutes.forEach(r => { ctx.beginPath(); trace(ctx, r, 0, r.len); ctx.stroke(); });
+  ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(528, 414); ctx.lineTo(LOT.x + LOT.w - 2, 414); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(492, 250); ctx.lineTo(KR.x + KR.w - 4, KR.y + 7); ctx.stroke();
+  const gb = grow('bus');
+  if (gb > 0){
+    ctx.save(); ctx.globalAlpha = fadeOut(); ctx.strokeStyle = COL.bus; ctx.lineWidth = 3; ctx.setLineDash([9,7]);
+    busRoutes.forEach(r => { ctx.beginPath(); traceFromEnd(ctx, r, gb); ctx.stroke(); });
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = fadeOut()*gb;
+    // shelters, then the stop markers
+    ctx.fillStyle = '#6b7280'; ctx.fillRect(494, 230, 13, 5); ctx.fillRect(540, 420, 13, 5);
+    BAYS.forEach(({x,y}) => { ctx.fillStyle = '#fff'; ctx.strokeStyle = COL.bus; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x-13, y-7, 26, 14, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = COL.bus; ctx.font = '700 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('BUS', x, y+0.5); });
+    ctx.restore();
+    label(S().busRoute, 190, 82, COL.bus, gb*fadeOut());
+  }
+}
+function drawBridge(b){
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
+  ctx.fillStyle = '#9c7650'; ctx.fillRect(-12, -5.5, 24, 11);
+  ctx.fillStyle = '#7a5a3a'; ctx.fillRect(-12, -5.5, 24, 1.6); ctx.fillRect(-12, 3.9, 24, 1.6);
+  ctx.restore();
+}
+function drawTrails(){
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const gt = grow('trail'), f = fadeOut();
+  if (gt > 0){
+    ctx.save(); ctx.globalAlpha = f;
+    BRIDGES.filter(b => b.layer === 'trail' && Math.abs(b.x - 500) < 460*gt).forEach(drawBridge);
+    ctx.strokeStyle = COL.trail; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(500 - 460*gt, 362); ctx.lineTo(500 + 460*gt, 362); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(500 - 460*gt, 362); ctx.lineTo(500 + 460*gt, 362); ctx.stroke();
+    ctx.restore();
+    label(S().railTrail, 120, 347, '#9a7330', gt*f);
+  }
+  const gf = grow('feeder');
+  if (gf > 0){
+    ctx.save(); ctx.globalAlpha = f;
+    if (gf > 0.9) BRIDGES.filter(b => b.layer === 'feeder').forEach(drawBridge);
+    ctx.strokeStyle = COL.trail; ctx.lineWidth = 4.5; ctx.setLineDash([7,4]);
+    feeders.forEach(fd => { ctx.beginPath(); traceFromEnd(ctx, fd.draw, gf); ctx.stroke(); });
+    ctx.restore();
+    label(S().feeder, 300, 236, '#9a7330', gf*f);
+  }
+  ctx.strokeStyle = '#c9c2b4'; ctx.lineWidth = 4; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(500, 366); ctx.lineTo(500, 346); ctx.stroke();
+}
 function drawRail(){
+  // trestle where the line crosses the creek
+  ctx.fillStyle = '#6e5a46';
+  for (let k = -2; k <= 2; k++) ctx.fillRect(RAIL_X_CREEK + k*6 - 1, 321, 2, 18);
   ctx.fillStyle = COL.tie;
   for (let x = 2; x < W; x += 9) ctx.fillRect(x, 323, 3.5, 14);
   ctx.strokeStyle = COL.rail; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, 326.5); ctx.lineTo(W, 326.5); ctx.moveTo(0, 333.5); ctx.lineTo(W, 333.5); ctx.stroke();
 }
-
+function drawUnderpassAndRacks(){
+  ctx.fillStyle = '#5e5850'; ctx.beginPath(); ctx.roundRect(493, 344, 14, 7, [4,4,1,1]); ctx.fill();
+  ctx.fillStyle = '#2b2824'; ctx.beginPath(); ctx.roundRect(495.5, 345.5, 9, 5, [3,3,0,0]); ctx.fill();
+  RACKS.forEach((r, k) => {
+    ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.2;
+    for (let x = r.x + 2; x < r.x + r.w - 1; x += 5){ ctx.beginPath(); ctx.moveTo(x, r.y + r.h); ctx.lineTo(x, r.y + 2); ctx.lineTo(x + 3, r.y + 2); ctx.lineTo(x + 3, r.y + r.h); ctx.stroke(); }
+    ctx.fillStyle = COL.bike; [0, 2].forEach(j => { const x = r.x + 2 + j*5; if (x < r.x + r.w - 2) ctx.fillRect(x + 0.5, r.y + 1, 2, r.h - 2); });
+  });
+}
 function drawStation(){
   ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.roundRect(408, 299, 184, 18, 3); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.fillRect(408, 315, 184, 2);
-  ctx.fillStyle = '#3d5a80'; ctx.beginPath(); ctx.roundRect(462, 274, 76, 22, 4); ctx.fill();
+  ctx.fillStyle = '#3d5a80'; ctx.beginPath(); ctx.roundRect(458, 274, 84, 22, 4); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('STATION', 500, 285.5);
-  // waiting riders
-  for (let i = 0; i < waiting.length; i++){
-    const col = i % 44, row = Math.floor(i/44);
-    ctx.fillStyle = COLOR[waiting[i]];
-    ctx.beginPath(); ctx.arc(413 + col*4, 304 + row*4.5, 1.7, 0, Math.PI*2); ctx.fill();
-  }
+  ctx.fillText(S().station, 500, 285.5);
 }
-
+function drawCanopy(){
+  ctx.fillStyle = 'rgba(61,90,128,.28)';
+  ctx.fillRect(418, 300, 64, 7); ctx.fillRect(518, 300, 64, 7);
+  ctx.fillStyle = 'rgba(61,90,128,.6)';
+  for (let x = 424; x < 482; x += 14) ctx.fillRect(x, 306, 1.5, 2);
+  for (let x = 524; x < 582; x += 14) ctx.fillRect(x, 306, 1.5, 2);
+}
 const STALLS = (() => { const out = [];
-  for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++)
-    out.push({x:LOT.x + 5 + i*10, y:row ? LOT.y + 40 : LOT.y + 4, rot:row});
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++) out.push({x:LOT.x + 5 + i*10, y:row ? LOT.y + 40 : LOT.y + 4, rot:row});
   for (let i = out.length - 1; i > 0; i--){ const j = (Math.random()*(i+1))|0; [out[i], out[j]] = [out[j], out[i]]; }
   return out; })();
 const PARK_COLS = ['#8d99ae','#b0b7c3','#6b7280','#a3a9b4','#d0d4da'];
+const lotAlpha = () => 1 - todRise(PARKADE)*fadeOut();
 function drawCarFacilities(){
-  // kiss and ride curb
   ctx.fillStyle = '#e9e4d8'; ctx.beginPath(); ctx.roundRect(KR.x, KR.y, KR.w, KR.h, 4); ctx.fill();
   ctx.strokeStyle = COL.auto; ctx.lineWidth = 1.5; ctx.setLineDash([3,2]); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#7a5a00'; ctx.font = '700 8px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('K&R', KR.x + 11, KR.y + KR.h/2 + 0.5);
-  // surface lot (fades out as it is redeveloped in the last stage)
-  const g3 = stage === 3 ? ease((t - 0.8)/1.3)*fadeOut() : 0;
-  const a = 1 - g3;
-  if (a <= 0.01) return;
+  const a = lotAlpha(); if (a <= 0.01) return;
   ctx.save(); ctx.globalAlpha = a;
   ctx.fillStyle = '#cfcbc3'; ctx.beginPath(); ctx.roundRect(LOT.x, LOT.y, LOT.w, LOT.h, 4); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 0.8;
-  for (let i = 0; i <= 8; i++){
-    const x = LOT.x + 4 + i*10;
-    ctx.beginPath(); ctx.moveTo(x, LOT.y + 3); ctx.lineTo(x, LOT.y + 17); ctx.moveTo(x, LOT.y + LOT.h - 3); ctx.lineTo(x, LOT.y + LOT.h - 17); ctx.stroke();
-  }
+  for (let i = 0; i <= 8; i++){ const x = LOT.x + 4 + i*10;
+    ctx.beginPath(); ctx.moveTo(x, LOT.y + 3); ctx.lineTo(x, LOT.y + 17); ctx.moveTo(x, LOT.y + LOT.h - 3); ctx.lineTo(x, LOT.y + LOT.h - 17); ctx.stroke(); }
   const filled = Math.min(STALLS.length, 7 + parkedArrivals);
-  for (let i = 0; i < filled; i++){
-    const s = STALLS[i];
-    ctx.fillStyle = PARK_COLS[i % PARK_COLS.length];
-    ctx.beginPath(); ctx.roundRect(s.x + 1.5, s.y + 1, 6, 11, 2); ctx.fill();
-    ctx.fillStyle = 'rgba(30,30,30,.55)'; ctx.fillRect(s.x + 2.5, s.y + (s.rot ? 2.5 : 7.5), 4, 2);
-  }
+  for (let i = 0; i < filled; i++){ const s = STALLS[i];
+    ctx.fillStyle = PARK_COLS[i % PARK_COLS.length]; ctx.beginPath(); ctx.roundRect(s.x + 1.5, s.y + 1, 6, 11, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(30,30,30,.55)'; ctx.fillRect(s.x + 2.5, s.y + (s.rot ? 2.5 : 7.5), 4, 2); }
   ctx.fillStyle = '#2f5d9e'; ctx.beginPath(); ctx.roundRect(LOT.x + LOT.w/2 - 7, LOT.y + LOT.h/2 - 7, 14, 14, 3); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = '800 10px system-ui,sans-serif'; ctx.fillText('P', LOT.x + LOT.w/2, LOT.y + LOT.h/2 + 0.5);
   ctx.restore();
 }
-
-function drawTOD(){
-  const f = fadeOut();
-  TOD.forEach((b, i) => {
-    if (stage < b.s) return;
-    const g = stage > b.s ? 1 : ease((t - 0.8 - (i % 6)*0.18)/1.3);
-    if (g <= 0) return;
-    ctx.save(); ctx.globalAlpha = f;
-    ctx.fillStyle = 'rgba(245,241,230,' + g + ')';             // cleared lot
-    ctx.beginPath(); ctx.roundRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8, 4); ctx.fill();
-    const hh = b.h*g, y = b.y + b.h - hh;
-    const body = b.kind === 'row' ? '#d9a77c' : b.kind === 'apt' ? '#c98a6b' : b.kind === 'parkade' ? '#9ea3ab' : '#b5654f';
-    ctx.fillStyle = 'rgba(60,40,30,.18)'; ctx.fillRect(b.x + 2, y + 2, b.w, hh);
-    ctx.fillStyle = body; ctx.fillRect(b.x, y, b.w, hh);
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    if (b.kind === 'row'){
-      for (let x = b.x + 9.5; x < b.x + b.w - 2; x += 9.5) ctx.fillRect(x, y, 1, hh);
-    } else if (b.kind === 'parkade'){
-      ctx.fillStyle = 'rgba(255,255,255,.45)';
-      for (let dy = y + 6; dy < b.y + b.h - 2; dy += 8) ctx.fillRect(b.x, dy, b.w, 1.4);
-      if (g > 0.6){ ctx.fillStyle = '#2f5d9e'; ctx.fillRect(b.x + b.w/2 - 6, b.y + b.h/2 - 6, 12, 12);
-        ctx.fillStyle = '#fff'; ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('P', b.x + b.w/2, b.y + b.h/2 + 0.5); }
-    } else {
-      for (let wy = y + 3; wy < b.y + b.h - 3; wy += 5)
-        for (let wx = b.x + 3; wx < b.x + b.w - 3; wx += 5) ctx.fillRect(wx, wy, 2.2, 2.2);
-    }
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x, y, b.w, 1.6);
-    ctx.restore();
-  });
-}
-
+let dayF = 0;
 function drawHouses(){
-  for (const h of clusters){
+  for (const h of houses){
     ctx.fillStyle = h.c; ctx.fillRect(h.x-4.5, h.y-3, 9, 7);
-    ctx.fillStyle = '#8c7b66'; ctx.beginPath(); ctx.moveTo(h.x-5.5, h.y-3); ctx.lineTo(h.x, h.y-7.5); ctx.lineTo(h.x+5.5, h.y-3); ctx.fill();
+    if (h.win && dayF > 0.05){ ctx.fillStyle = `rgba(255,205,110,${0.95*dayF})`; ctx.fillRect(h.x-1.5, h.y-0.5, 3, 2.5); }
+    ctx.fillStyle = h.cov ? '#2a8c80' : '#8c7b66';
+    ctx.beginPath(); ctx.moveTo(h.x-5.5, h.y-3); ctx.lineTo(h.x, h.y-7.5); ctx.lineTo(h.x+5.5, h.y-3); ctx.fill();
+    const p = (clock - h.covAt);
+    if (h.cov && p < 1.1){
+      ctx.strokeStyle = `rgba(42,140,128,${1 - p/1.1})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(h.x, h.y - 2, 5 + p*11, 0, Math.PI*2); ctx.stroke();
+    }
   }
 }
-
-// The underpass: people heading to the platform from the south side pass under the tracks.
-const UNDER_TOP = 317, UNDER_BOT = 346;
-function drawUnderpass(){
-  ctx.fillStyle = '#5e5850';
-  ctx.beginPath(); ctx.roundRect(493, UNDER_BOT - 2, 14, 7, [4,4,1,1]); ctx.fill();
-  ctx.fillStyle = '#2b2824';
-  ctx.beginPath(); ctx.roundRect(495.5, UNDER_BOT - 0.5, 9, 5, [3,3,0,0]); ctx.fill();
+function drawTOD(){
+  const f = fadeOut();
+  for (const b of TOD){
+    if (!todOn(b)) continue;
+    const p = clock - todStart(b); if (p <= 0) continue;
+    const g = ease((p - 1.0)/1.3), sc = clamp01(p/0.4)*(1 - g);
+    ctx.save(); ctx.globalAlpha = f;
+    ctx.fillStyle = `rgba(245,241,230,${clamp01(p/0.4)})`; ctx.beginPath(); ctx.roundRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8, 4); ctx.fill();
+    if (g > 0){
+      const hh = b.h*g, y = b.y + b.h - hh;
+      const body = b.kind === 'row' ? '#d9a77c' : b.kind === 'apt' ? '#c98a6b' : b.kind === 'parkade' ? '#9ea3ab' : '#b5654f';
+      ctx.fillStyle = 'rgba(60,40,30,.18)'; ctx.fillRect(b.x + 2, y + 2, b.w, hh);
+      ctx.fillStyle = body; ctx.fillRect(b.x, y, b.w, hh);
+      if (b.kind === 'row'){
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        for (let x = b.x + 9.5; x < b.x + b.w - 2; x += 9.5) ctx.fillRect(x, y, 1, hh);
+      } else if (b.kind === 'parkade'){
+        ctx.fillStyle = 'rgba(255,255,255,.45)';
+        for (let dy = y + 6; dy < b.y + b.h - 2; dy += 8) ctx.fillRect(b.x, dy, b.w, 1.4);
+        if (g > 0.6){ ctx.fillStyle = '#2f5d9e'; ctx.fillRect(b.x + b.w/2 - 6, b.y + b.h/2 - 6, 12, 12);
+          ctx.fillStyle = '#fff'; ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('P', b.x + b.w/2, b.y + b.h/2 + 0.5); }
+      } else {
+        ctx.fillStyle = dayF > 0.05 ? `rgba(255,${226 - 30*dayF|0},${170 - 60*dayF|0},.8)` : 'rgba(255,255,255,.55)';
+        for (let wy = y + 3; wy < b.y + b.h - 3; wy += 5)
+          for (let wx = b.x + 3; wx < b.x + b.w - 3; wx += 5) ctx.fillRect(wx, wy, 2.2, 2.2);
+      }
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x, y, b.w, 1.6);
+    }
+    if (sc > 0.01){
+      // scaffolding and a crane while it goes up
+      ctx.globalAlpha = f*sc;
+      ctx.strokeStyle = '#d08a3c'; ctx.lineWidth = 0.9;
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      for (let x = b.x + 6; x < b.x + b.w; x += 6){ ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x, b.y + b.h); ctx.stroke(); }
+      for (let y = b.y + 5; y < b.y + b.h; y += 5){ ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x + b.w, y); ctx.stroke(); }
+      if (b.kind !== 'row'){
+        const mx = b.x + b.w + 4;
+        ctx.strokeStyle = '#e0a400'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(mx, b.y + b.h); ctx.lineTo(mx, b.y - 16); ctx.lineTo(b.x - 8, b.y - 16); ctx.moveTo(mx, b.y - 16); ctx.lineTo(mx + 7, b.y - 16); ctx.stroke();
+        ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(b.x + b.w*0.3, b.y - 16); ctx.lineTo(b.x + b.w*0.3, b.y - 6); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
 }
-
+const COLOR = {walk:COL.walk, bike:COL.bike, bus:COL.bus, auto:COL.auto, alight:'#ffffff'};
+function hiddenUnderTracks(a, p){ return a.type !== 'bus' && a.type !== 'auto' && ((Math.abs(p.x - 500) < 12 && p.y > 317 && p.y < 346) || (p.y > 318 && p.y < 342)); }
 function drawAgents(){
   for (const a of agents){
     if (a.done || t < a.t0) continue;
     const p = at(a.path, a.d);
-    if (a.type !== 'bus' && Math.abs(p.x - P.x) < 12 && p.y > UNDER_TOP && p.y < UNDER_BOT) continue; // under the tracks
-    if (a.type !== 'bus' && p.y > 318 && p.y < 342) continue; // safety: never draw anyone on the rail band
+    if (hiddenUnderTracks(a, p)) continue;
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + (a.phase === 'back' ? Math.PI : 0));
-    if (a.type === 'auto'){
-      ctx.fillStyle = COL.auto; ctx.beginPath(); ctx.roundRect(-6, -3.4, 12, 6.8, 2.2); ctx.fill();
-      ctx.fillStyle = '#3a3a3a'; ctx.fillRect(1.5, -2.6, 2.2, 5.2); ctx.fillRect(-4.5, -2.4, 1.6, 4.8);
-    } else if (a.type === 'walk'){
-      ctx.fillStyle = COL.walk; ctx.beginPath(); ctx.arc(0, 0, 3.3, 0, Math.PI*2); ctx.fill();
+    const moving = a.phase === 'go' || a.phase === 'back';
+    if (a.type === 'walk' || a.type === 'alight'){
+      const bob = moving ? Math.sin(clock*11 + a.seed) : 0;
+      ctx.translate(0, bob*0.7);
+      const r = 3.1 + Math.abs(bob)*0.35;
+      ctx.fillStyle = COLOR[a.type]; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
+      if (a.type === 'alight'){ ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 1.2; ctx.stroke(); }
     } else if (a.type === 'bike'){
+      ctx.rotate(Math.sin(clock*5 + a.seed)*0.12);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.fillStyle = COL.bike;
       ctx.beginPath(); ctx.roundRect(-5, -2.6, 10, 5.2, 2.6); ctx.fill(); ctx.stroke();
+    } else if (a.type === 'auto'){
+      ctx.fillStyle = COL.auto; ctx.beginPath(); ctx.roundRect(-6, -3.4, 12, 6.8, 2.2); ctx.fill();
+      ctx.fillStyle = '#3a3a3a'; ctx.fillRect(1.5, -2.6, 2.2, 5.2); ctx.fillRect(-4.5, -2.4, 1.6, 4.8);
     } else {
       ctx.fillStyle = COL.bus; ctx.beginPath(); ctx.roundRect(-13, -5.5, 26, 11, 3); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-10, -3.5, 17, 2.5); ctx.fillRect(-10, 1, 17, 2.5);
@@ -545,87 +897,222 @@ function drawAgents(){
     ctx.restore();
   }
 }
-
-function trainFront(){
-  if (t < ARR0) return -60;
-  if (t < ARR1) return -60 + (STOP_FRONT + 60)*ease((t - ARR0)/(ARR1 - ARR0));
-  if (t < DEP0) return STOP_FRONT;
-  return STOP_FRONT + (W + TRAIN_LEN + 80 - STOP_FRONT)*easeIn((t - DEP0)/(DEP1 - DEP0));
-}
-function drawTrain(){
-  const front = trainFront();
-  if (front < -5 || front - TRAIN_LEN > W + 5) return;
-  const left0 = front - TRAIN_LEN;
-  let idx = 0;
-  for (let c = NCARS - 1; c >= 0; c--){ // fill from the front car back
-    const x = left0 + c*(CAR_W + GAP);
-    ctx.fillStyle = COL.car; ctx.beginPath();
-    ctx.roundRect(x, 320, CAR_W, 20, c === NCARS - 1 ? [4,10,6,4] : 4); ctx.fill();
-    ctx.fillStyle = '#e63946'; ctx.fillRect(x, 336, CAR_W, 2);
-    for (let col = 7; col >= 0; col--) for (let row = 0; row < 2; row++){
-      const who = train[idx++];
-      ctx.fillStyle = who ? COLOR[who] : COL.win;
-      ctx.fillRect(x + 5 + col*7.4, 323.5 + row*6, 5, 4.2);
-    }
+function drawWaitingAndBoarders(){
+  for (const w of waiting){ ctx.fillStyle = COLOR[w.type]; ctx.beginPath(); ctx.arc(w.slot.x, w.slot.y, 1.8, 0, Math.PI*2); ctx.fill(); }
+  for (const b of boarders){
+    const k = ease((clock - b.start)/0.45), x = b.x0 + (b.x1 - b.x0)*k, y = b.y0 + (319 - b.y0)*k;
+    ctx.fillStyle = COLOR[b.type]; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI*2); ctx.fill();
   }
 }
-
-function drawMeter(){
-  const x = 410, y = 26, w = 180, h = 10;
-  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#5b6472'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('Riders on this train', x + w/2, y - 6);
-  ctx.fillStyle = '#e3ddd0'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill();
-  const counts = {walk:0, bike:0, bus:0, auto:0}; train.forEach(k => counts[k]++);
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.clip();
-  let cx = x;
-  ['walk','auto','bike','bus'].forEach(k => { const ww = counts[k]/MAXW*w; ctx.fillStyle = COLOR[k]; ctx.fillRect(cx, y, ww, h); cx += ww; });
-  ctx.restore();
-  ctx.strokeStyle = '#1f2a37'; ctx.lineWidth = 1.5;
-  stageRiders.forEach((n, s) => { if (s >= stage || n == null) return; const tx = x + n/MAXW*w;
-    ctx.beginPath(); ctx.moveTo(tx, y - 2); ctx.lineTo(tx, y + h + 2); ctx.stroke(); });
+function drawPassengerTrain(){
+  const c = trainCentre(); if (c == null) return;
+  const d = dir(), left0 = c - TL/2;
+  if (left0 > W + 5 || left0 + TL < -5) return;
+  const front = d > 0 ? NCARS - 1 : 0;
+  let idx = 0;
+  const order = []; for (let k = 0; k < NCARS; k++) order.push(d > 0 ? NCARS - 1 - k : k);
+  const winIdx = {};
+  order.forEach(ci => { const cols = []; for (let col = 0; col < 8; col++) cols.push(d > 0 ? 7 - col : col);
+    cols.forEach(col => { for (let row = 0; row < 2; row++) winIdx[ci + ':' + col + ':' + row] = idx++; }); });
+  for (let ci = 0; ci < NCARS; ci++){
+    const x = left0 + ci*(CAR_W + GAP);
+    const rad = ci === front ? (d > 0 ? [4,11,7,4] : [11,4,4,7]) : 4;
+    ctx.fillStyle = COL.body; ctx.beginPath(); ctx.roundRect(x, 320, CAR_W, 20, rad); ctx.fill();
+    ctx.fillStyle = COL.cream; ctx.fillRect(x + 2, 335.5, CAR_W - 4, 2.2);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 2, 320.5, CAR_W - 4, 1);
+    for (let col = 0; col < 8; col++) for (let row = 0; row < 2; row++){
+      const who = train[winIdx[ci + ':' + col + ':' + row]];
+      ctx.fillStyle = who ? COLOR[who] : COL.win;
+      ctx.fillRect(x + 5 + col*7.4, 323.3 + row*5.8, 5, 4.2);
+    }
+    ctx.fillStyle = COL.cream; ctx.fillRect(x + 16, 320, 3, 1.6); ctx.fillRect(x + 48, 320, 3, 1.6);
+  }
+}
+function freightActive(){ return (mode === 'tour' && stage === 1) || (mode === 'build' && cycleNo % 3 === 0); }
+const FREIGHT = (() => { const cars = [{k:'loco', w:36}]; for (let i = 0; i < 9; i++) cars.push({k:i % 3 === 1 ? 'box' : 'tank', w:30}); return cars; })();
+const FREIGHT_LEN = FREIGHT.reduce((s, c) => s + c.w + 3, 0);
+function freightFront(){
+  if (!freightActive() || t < 0.6 || t > 4.9) return null;
+  return W + 30 - (W + FREIGHT_LEN + 60)*((t - 0.6)/4.3);
+}
+function drawFreight(){
+  const f = freightFront(); if (f == null) return;
+  let x = f;
+  for (const c of FREIGHT){
+    if (x < W + 10 && x + c.w > -10){
+      if (c.k === 'loco'){
+        ctx.fillStyle = '#2f4f3f'; ctx.beginPath(); ctx.roundRect(x, 321, c.w, 18, [8,3,3,6]); ctx.fill();
+        ctx.fillStyle = '#e9c46a'; ctx.fillRect(x + 4, 334, c.w - 8, 2);
+        ctx.fillStyle = '#cfe3e9'; ctx.fillRect(x + 5, 324, 6, 5);
+      } else if (c.k === 'tank'){
+        ctx.fillStyle = '#e4e4e0'; ctx.beginPath(); ctx.roundRect(x, 322, c.w, 16, 8); ctx.fill();
+        ctx.fillStyle = '#9aa0a6'; ctx.fillRect(x + c.w/2 - 1, 322, 2, 16);
+      } else {
+        ctx.fillStyle = '#8a4b2e'; ctx.beginPath(); ctx.roundRect(x, 321, c.w, 18, 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x + c.w/2 - 4, 323, 8, 14);
+      }
+    }
+    x += c.w + 3;
+  }
+}
+function drawMiniTrains(){
+  const x0 = 236, y0 = -37, wP = 528, hP = 32;
+  ctx.fillStyle = 'rgba(251,248,241,.9)'; ctx.beginPath(); ctx.roundRect(x0, y0, wP, hP, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#5b6472'; ctx.font = '700 10.5px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(S().perTrain, x0 + 10, y0 + hP/2);
+  let slots;
+  if (mode === 'tour') slots = [0,1,2,3].map(s => ({lab:S().slots[s],
+    data:s === stage && !recorded ? train : (stageTrains[s] || null), live:s === stage}));
+  else { const hist = history.slice(-3); while (hist.length < 3) hist.unshift(null);
+    slots = hist.map(h => ({lab:S().earlier, data:h, live:false})).concat([{lab:S().thisTrain, data:recorded ? history[history.length-1] : train, live:true}]); }
+  const sx = x0 + 118, sw = 100;
+  slots.forEach((sl, i) => {
+    const x = sx + i*sw, y = y0 + 6;
+    const n = sl.data ? sl.data.length : 0, filled = Math.round(n/MAXW*36);
+    for (let c = 0; c < NCARS; c++){
+      const cx = x + c*14;
+      ctx.fillStyle = sl.data || sl.live ? COL.body : '#d8d2c6';
+      ctx.beginPath(); ctx.roundRect(cx, y, 12.5, 9, 2); ctx.fill();
+      for (let k = 0; k < 6; k++){
+        const wi = c*6 + k, col = k % 3, row = (k/3)|0;
+        const ti = filled ? Math.min(n - 1, Math.floor(wi/36*n)) : -1;
+        ctx.fillStyle = wi < filled && sl.data ? COLOR[sl.data[ti]] : (sl.data || sl.live ? COL.win : '#c9c2b4');
+        ctx.fillRect(cx + 1.2 + col*3.8, y + 1.2 + row*3.6, 2.8, 2.8);
+      }
+    }
+    ctx.fillStyle = sl.live ? '#1f2a37' : '#5b6472'; ctx.font = (sl.live ? '700 ' : '600 ') + '8.5px system-ui,sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText(sl.lab, x, y + 17);
+  });
 }
 
 function draw(){
-  ctx.setTransform(scale,0,0,scale,0,0);
-  ctx.clearRect(0,0,W,H);
-  ctx.drawImage(baseMap, 0, 0, W, H);
+  updateCoverage();
+  dayF = mode === 'tour' ? clamp01(1 - (stage + t/dur())/3.2) : 0;
+  ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(baseMap, 0, 0);
   drawCatchment();
+  sceneT(ctx);
+  drawParkSchool();
   drawRoads();
   drawTrails();
   drawRail();
-  drawUnderpass();
+  drawUnderpassAndRacks();
   drawStation();
   drawCarFacilities();
   drawHouses();
   drawTOD();
   drawAgents();
-  drawTrain();
-  drawMeter();
+  drawWaitingAndBoarders();
+  drawCanopy();
+  drawFreight();
+  drawPassengerTrain();
+  if (dayF > 0.01){ ctx.fillStyle = `rgba(255,170,90,${0.11*dayF})`; ctx.fillRect(0, -OY, W, H); }
+  drawMiniTrains();
 }
 
-/* ---------- UI ---------- */
-const capEl = document.getElementById('cap'), pills = [...document.querySelectorAll('.pill')], playBtn = document.getElementById('play');
+/* ======================= tooltips ======================= */
+const tip = document.getElementById('tip');
+function hitTest(x, y){
+  const ff = freightFront();
+  if (ff != null && y > 319 && y < 341 && x > ff && x < ff + FREIGHT_LEN) return 'freight';
+  const c = trainCentre();
+  if (c != null && y > 319 && y < 341 && Math.abs(x - c) < TL/2) return 'train';
+  if (inBox(x, y, KR, 2)) return 'kr';
+  if (RACKS.some(r => inBox(x, y, r, 3))) return 'bikes';
+  if (Math.abs(x - 500) < 8 && y > 340 && y < 354) return 'underpass';
+  if (layers.bus && BAYS.some(b => Math.hypot(x - b.x, y - b.y) < 14)) return 'busstop';
+  for (const b of BRIDGES) if ((b.layer === 'trail' ? layers.trail : layers.feeder) && Math.hypot(x - b.x, y - b.y) < 11) return 'bridge';
+  for (const b of TOD) if (todOn(b) && todRise(b) > 0.5 && inBox(x, y, b, 2)) return b.kind;
+  if (lotAlpha() > 0.4 && inBox(x, y, LOT, 2)) return 'lot';
+  if (x > 406 && x < 594 && y > 272 && y < 318) return 'station';
+  if (inBox(x, y, PARK, 2)) return 'park';
+  if (inBox(x, y, SCHOOL, 4)) return 'school';
+  if (pathDist(CREEK, x, y) < 6) return 'creek';
+  if (layers.feeder && feeders.some(f => pathDist(f.draw, x, y) < 7)) return 'feeder';
+  if (layers.trail && x > 36 && x < 964 && Math.abs(y - 362) < 7) return 'railtrail';
+  if (busRoutes.some(r => pathDist(r, x, y) < 7)) return layers.bus ? 'busroute' : 'road';
+  const h = houses.find(h => Math.hypot(x - h.x, y - h.y + 2) < 7);
+  if (h) return h.cov ? 'homeIn' : 'homeOut';
+  if (covered(x, y)) return 'catchment';
+  return null;
+}
+let tipTimer = 0;
+function showTip(e, touch){
+  if (VIDEO) return;
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left)/r.width*W, y = (e.clientY - r.top)/r.height*H - OY;
+  const key = hitTest(x, y);
+  cv.style.cursor = key ? 'help' : 'default';
+  if (!key){ tip.classList.remove('show'); return; }
+  tip.textContent = S().tips[key];
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  tip.classList.add('show');
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.max(4, Math.min(r.width - tw - 4, sx + 14)) + 'px';
+  tip.style.top = (sy + 16 + th > r.height ? sy - th - 12 : sy + 16) + 'px';
+  clearTimeout(tipTimer); if (touch) tipTimer = setTimeout(() => tip.classList.remove('show'), 4000);
+}
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') showTip(e, false); });
+cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') showTip(e, true); });
+cv.addEventListener('pointerleave', () => tip.classList.remove('show'));
+
+/* ======================= UI ======================= */
+const capEl = document.getElementById('cap'), pillsEl = document.getElementById('pills');
+const playBtn = document.getElementById('play'), modeBtn = document.getElementById('mode'), endEl = document.getElementById('endcard');
 function setCap(o){
   capEl.querySelector('h2').textContent = o.t; capEl.querySelector('p').textContent = o.p;
   capEl.classList.remove('fade'); void capEl.offsetWidth; capEl.classList.add('fade');
 }
-function updateUI(){
-  endShown = false; setCap(STAGES[stage]);
-  pills.forEach((b,i) => { b.classList.toggle('on', i === stage); b.classList.toggle('done', i < stage); });
+function setEnd(on){ if (endEl.classList.contains('show') !== on) endEl.classList.toggle('show', on); }
+function renderUI(){
+  const s = S();
+  pillsEl.innerHTML = '';
+  if (mode === 'tour'){
+    s.stages.forEach((label, i) => {
+      const b = document.createElement('button'); b.className = 'pill' + (i === stage ? ' on' : i < stage ? ' done' : '');
+      b.textContent = label; b.onclick = () => startStage(i); pillsEl.appendChild(b);
+    });
+    pillsEl.setAttribute('aria-label', 'Stages');
+    endCapShown = false; setCap(s.caps[stage]);
+  } else {
+    LAYERS.forEach(k => {
+      const b = document.createElement('button'); b.className = 'pill toggle'; b.textContent = s.toggles[k];
+      b.setAttribute('aria-pressed', layers[k]); b.onclick = () => { setLayer(k, !layers[k]); b.setAttribute('aria-pressed', layers[k]); };
+      pillsEl.appendChild(b);
+    });
+    pillsEl.setAttribute('aria-label', s.build.t);
+    setCap(s.build);
+  }
+  modeBtn.textContent = mode === 'tour' ? s.modeBuild : s.modeTour;
+  setRunning(running);
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = s[el.dataset.i18n]; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  cv.setAttribute('aria-label', s.aria);
+  document.documentElement.lang = lang;
 }
-pills.forEach(b => b.addEventListener('click', () => { if (+b.dataset.s === 0) stageRiders = []; start(+b.dataset.s); }));
-
-let running = true, visible = true;
-function setRunning(r){ running = r; playBtn.textContent = r ? '❚❚ Pause' : '▶ Play'; playBtn.setAttribute('aria-label', r ? 'Pause animation' : 'Play animation'); }
+let running = !VIDEO, visible = true;
+function setRunning(r){ running = r; playBtn.textContent = r ? S().pause : S().play; playBtn.setAttribute('aria-label', r ? S().ariaPause : S().ariaPlay); }
 playBtn.addEventListener('click', () => setRunning(!running));
+modeBtn.addEventListener('click', () => {
+  if (mode === 'tour'){
+    mode = 'build'; history = [];
+    ['trail','feeder','bus'].forEach(k => setLayer(k, false)); setLayer('tod', true); setLayer('cars', true);
+    setEnd(false); newCycle(); renderUI();
+  } else startStage(0);
+});
+document.getElementById('replay').addEventListener('click', () => startStage(0));
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; renderUI();
+  if (mode === 'tour' && stage === 3 && endCapShown) setCap(S().end);
+}));
 new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(cv);
-document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
-start(0);
-if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
-  // show a finished frame instead of animating
-  stageRiders = []; for (let s = 0; s < 3; s++){ start(s); for (let k = 0; k < 300; k++) update(1/30); }
-  start(3); for (let k = 0; k < 250; k++) update(1/30);
+new ResizeObserver(() => { resize(); draw(); }).observe(cv);
+resize();
+startStage(0);
+
+if (!VIDEO && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for (let s = 0; s < 4; s++){ startStage(s); for (let k = 0; k < (s < 3 ? 316 : 285); k++) update(1/30); }
   setRunning(false);
 }
 
@@ -637,11 +1124,15 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
-// When embedded in an iframe, tell the parent page how tall the diagram is.
+// hooks used to record the video one frame at a time
+window.RIR = { step(dt){ update(dt); draw(); }, restart(){ clock = 0; startStage(0); draw(); },
+  loopLength: () => 3*10.6 + 17.5 };
+
+// when embedded in an iframe, tell the parent page how tall the diagram is
 if (window.parent !== window){
-  const post = () => window.parent.postMessage({type:'rir-catchment-height',
-    height:Math.ceil(document.documentElement.scrollHeight)}, '*');
+  const post = () => window.parent.postMessage({type:'rir-catchment-height', height:Math.ceil(document.documentElement.scrollHeight)}, '*');
   new ResizeObserver(post).observe(document.body); window.addEventListener('load', post); post();
 }
 })();
