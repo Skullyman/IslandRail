@@ -16,10 +16,9 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .wrap{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);
     border-radius:14px;padding:14px 16px 12px;overflow:hidden;display:grid;
-    grid-template-areas:"top" "cap" "stage" "legend";grid-template-columns:minmax(0,1fr)}
-  .top{grid-area:top;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    grid-template-areas:"cap" "stage" "legend";grid-template-columns:minmax(0,1fr)}
   .pills{display:flex;gap:6px;flex-wrap:wrap}
-  .pill,.ctrl{font:600 12px/1 inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--muted);
+  .pill,.ctrl{font-size:12px;font-weight:600;line-height:1;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--muted);
     padding:7px 10px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
   .pill:hover,.ctrl:hover{border-color:#cfc6b4}
   .pill.done{color:var(--ink);background:#f1ece1}
@@ -30,7 +29,7 @@
   .ctrl.build{background:var(--brand);color:#fff;border-color:var(--brand)}
   .controls{display:flex;gap:6px;align-items:center}
   .lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .lang button{font:600 12px/1 inherit;font-family:inherit;border:0;background:#fff;color:var(--muted);padding:7px 8px;cursor:pointer}
+  .lang button{font-size:12px;font-weight:600;line-height:1;font-family:inherit;border:0;background:#fff;color:var(--muted);padding:7px 8px;cursor:pointer}
   .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
   .cap{grid-area:cap;min-height:58px;margin:10px 2px 6px}
   .cap h2{margin:0 0 3px;font-size:clamp(16px,2.2vw,21px);letter-spacing:-.01em}
@@ -38,7 +37,7 @@
   .cap.fade{animation:fade .5s ease}
   @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
   .stage{grid-area:stage;position:relative}
-  canvas{display:block;width:100%;aspect-ratio:1000/700;border-radius:10px;background:#f0f2e9;touch-action:manipulation}
+  canvas{display:block;width:100%;aspect-ratio:1240/716;border-radius:10px;background:#f0f2e9;touch-action:manipulation}
   .tip{position:absolute;max-width:260px;background:rgba(31,42,55,.95);color:#fff;font-size:12.5px;line-height:1.35;
     padding:8px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .tip.show{opacity:1}
@@ -53,45 +52,53 @@
   .endcard .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .btn{display:inline-block;text-decoration:none;font-weight:700;font-size:13px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);color:var(--ink);background:#fff}
   .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-  .replay{margin-top:10px;background:none;border:0;color:var(--muted);font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
+  .replay{margin-top:10px;background:none;border:0;color:var(--muted);font-size:12px;font-weight:600;line-height:1;font-family:inherit;cursor:pointer}
   .legend{grid-area:legend;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px;color:var(--muted);align-items:center}
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .dot{width:10px;height:10px;border-radius:50%;flex:none}
-  .bar{width:18px;height:5px;border-radius:3px;flex:none}
+  .ln{width:18px;height:5px;border-radius:3px;flex:none}
   .area{width:14px;height:14px;border-radius:4px;background:rgba(42,157,143,.3);flex:none}
   .credit{margin-left:auto;font-size:11px;opacity:.8}
   @media (max-width:560px){.credit{margin-left:0;width:100%}}
 
-  /* 1920x1080 layout used to record the video */
-  .video body{width:1920px;height:1080px;overflow:hidden;background:#fbf8f1}
-  .video .wrap{max-width:none;width:1920px;height:1080px;border:0;border-radius:0;padding:34px 34px 30px;
-    grid-template-areas:"top stage" "cap stage" "legend stage";grid-template-columns:400px 1fr;grid-template-rows:auto auto 1fr;column-gap:30px}
-  .video .pills{flex-direction:column;gap:10px}
-  .video .pill{font-size:19px;padding:12px 16px;text-align:left}
-  .video .controls{display:none}
-  .video .cap{margin-top:30px}
-  .video .cap h2{font-size:34px;line-height:1.15;margin-bottom:10px}
-  .video .cap p{font-size:21px}
-  .video .legend{flex-direction:column;align-items:flex-start;align-self:end;font-size:16px;gap:9px}
-  .video .credit{margin:14px 0 0;font-size:15px}
-  .video .stage{align-self:center}
-  .video .endcard{width:620px;padding:30px}
-  .video .endcard .name{font-size:22px}.video .endcard .msg{font-size:20px}.video .btn{font-size:19px;padding:12px 20px}
-  .video .replay{display:none}
+  /* the riders-per-train bar that floats on the map and holds the controls */
+  .hud{position:absolute;top:8px;left:8px;right:8px;margin:0 auto;width:fit-content;z-index:2;display:flex;align-items:center;gap:6px;
+    background:rgba(251,248,241,.95);border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:5px 6px 5px 10px;
+    box-shadow:0 3px 12px rgba(0,0,0,.10);max-width:calc(100% - 16px);flex-wrap:wrap;justify-content:center}
+  .hud-title{font-size:10px;font-weight:700;color:var(--muted);line-height:1.15;max-width:52px}
+  .slots{display:flex;gap:2px;align-items:stretch;flex-wrap:wrap}
+  .slot{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:nowrap;border:1px solid transparent;background:transparent;
+    border-radius:8px;padding:4px 6px;cursor:pointer;font-size:10.5px;font-weight:600;line-height:1.1;font-family:inherit;color:var(--muted);text-align:left}
+  .slot:hover{border-color:#ddd4c3}
+  .slot.done{color:var(--ink)}
+  .slot.on{background:#fff;border-color:var(--ink);color:var(--ink);font-weight:800}
+  .slot.static{cursor:default}
+  .slot canvas{width:72px;height:10px;aspect-ratio:auto;border-radius:0;background:none;display:block}
+  .hud .pill{font-size:11px;padding:6px 9px}
+  .hud-sep{width:1px;align-self:stretch;background:#e4ddcf;margin:2px 2px}
+  .hud .controls{display:flex;gap:5px;align-items:center}
+  .hud .ctrl{font-size:11px;padding:6px 9px}
+  .hud .lang button{font-size:11px;padding:6px 7px}
+  @media (max-width:720px){
+    .hud{position:static;width:auto;max-width:none;margin:0 0 6px;box-shadow:none;border-color:var(--line);justify-content:flex-start}
+    .hud-title{max-width:none;width:100%}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <div class="pills" id="pills" role="group"></div>
-    <div class="controls">
-      <button class="ctrl build" id="mode"></button>
-      <button class="ctrl" id="play"></button>
-      <span class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="fr">FR</button></span>
-    </div>
-  </div>
   <div class="cap" id="cap" aria-live="polite"><h2></h2><p></p></div>
   <div class="stage">
+    <div class="hud" id="hud">
+      <span class="hud-title" data-i18n="perTrain"></span>
+      <div class="slots" id="slots" role="group"></div>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <div class="controls">
+        <button class="ctrl build" id="mode"></button>
+        <button class="ctrl" id="play"></button>
+        <span class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="fr">FR</button></span>
+      </div>
+    </div>
     <canvas id="c" role="img"></canvas>
     <div class="tip" id="tip" role="tooltip"></div>
     <div class="endcard" id="endcard">
@@ -111,10 +118,10 @@
     <span><i class="dot" style="background:var(--bus)"></i><b data-i18n="lgBus"></b></span>
     <span><i class="dot" style="background:var(--auto)"></i><b data-i18n="lgCar"></b></span>
     <span><i class="dot" style="background:#fff;border:1.5px solid #4b5563"></i><b data-i18n="lgAlight"></b></span>
-    <span><i class="bar" style="background:var(--trail)"></i><b data-i18n="lgTrails"></b></span>
+    <span><i class="ln" style="background:var(--trail)"></i><b data-i18n="lgTrails"></b></span>
     <span><i class="area"></i><b data-i18n="lgCatch"></b></span>
     <span><i class="dot" style="background:#2a8c80;border-radius:2px"></i><b data-i18n="lgHomes"></b></span>
-    <span><i class="bar" style="background:#c98a6b;height:8px"></i><b data-i18n="lgTod"></b></span>
+    <span><i class="ln" style="background:#c98a6b;height:8px"></i><b data-i18n="lgTod"></b></span>
     <span class="credit" data-i18n="credit"></span>
   </div>
 </div>
@@ -122,8 +129,6 @@
 <script>
 (() => {
 const params = new URLSearchParams(location.search);
-const VIDEO = params.has('video');
-if (VIDEO) document.documentElement.classList.add('video');
 
 /* ======================= text (English / French) ======================= */
 const STR = {
@@ -143,7 +148,7 @@ en:{
   lgAlight:'Arriving passengers', lgTrails:'Trails', lgCatch:'Station catchment area', lgHomes:'Homes within reach',
   lgTod:'New transit-oriented homes', credit:'Illustrative diagram · Restore Island Rail',
   busRoute:'Bus route', feeder:'Feeder trail', railTrail:'Rail-with-trail', station:'STATION',
-  perTrain:'Riders per train', slots:['Walk & drive','+ Rail-trail','+ Feeders','+ Buses'], earlier:'Earlier', thisTrain:'This train',
+  perTrain:'Riders per train', slots:['Walk & drive','Rail-with-trail','Feeder trails','Buses'], earlier:'Earlier', thisTrain:'This train',
   ecMsg:'Help bring passenger rail back to Vancouver Island.', ecSign:'Sign the petition', ecReplay:'↺ Replay',
   aria:'Animated diagram of a train station. Stage by stage, a rail-with-trail, neighbourhood feeder trails, connecting buses and new homes near the station are added. The shaded catchment area grows with each connection, and each train leaves with more riders.',
   tips:{
@@ -188,7 +193,7 @@ fr:{
   lgAlight:'Passagers à l’arrivée', lgTrails:'Sentiers', lgCatch:'Zone desservie par la gare', lgHomes:'Logements à portée',
   lgTod:'Nouveaux logements près du transport collectif', credit:'Schéma illustratif · Restore Island Rail',
   busRoute:'Ligne d’autobus', feeder:'Sentier de liaison', railTrail:'Sentier le long du rail', station:'GARE',
-  perTrain:'Passagers par train', slots:['Marche et voiture','+ Sentier','+ Liaisons','+ Autobus'], earlier:'Avant', thisTrain:'Ce train',
+  perTrain:'Passagers par train', slots:['Marche et voiture','Sentier le long du rail','Sentiers de liaison','Autobus'], earlier:'Avant', thisTrain:'Ce train',
   ecMsg:'Aidez à ramener le train de passagers sur l’île de Vancouver.', ecSign:'Signez la pétition', ecReplay:'↺ Revoir',
   aria:'Schéma animé d’une gare. Étape par étape, on ajoute un sentier le long du rail, des sentiers de liaison, des autobus de correspondance et de nouveaux logements près de la gare. La zone desservie s’agrandit à chaque liaison, et chaque train repart avec plus de passagers.',
   tips:{
@@ -221,7 +226,8 @@ let lang = params.get('lang') === 'fr' ? 'fr' : 'en';
 const S = () => STR[lang];
 
 /* ======================= geometry ======================= */
-const W = 1000, SH = 660, OY = 40, H = SH + OY, P = {x:500, y:310};
+const W = 1000, DX = 120, WW = W + 2*DX, XL = -DX, XR = W + DX, SH = 660, OY = 56, H = SH + OY, P = {x:500, y:310};
+const RT = 590;   // half-length of the rail-with-trail
 const rand = (a,b) => a + Math.random()*(b-a);
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const ease = x => 1 - Math.pow(1 - clamp01(x), 3);
@@ -290,9 +296,9 @@ const walkPaths = [
   [[578,447],[546,410],[512,376],[502,362],[500,318]],
   [[372,452],[444,402],[484,371],[498,362],[500,318]]
 ].map(a => mk(cr(a)));
-const rtW = mk(V([[40,362],[497,362],[500,350],[500,318]]));
-const rtE = mk(V([[960,362],[503,362],[500,350],[500,318]]));
-const RAILTRAIL = mk(V([[40,362],[960,362]]));
+const rtW = mk(V([[500-RT,362],[497,362],[500,350],[500,318]]));
+const rtE = mk(V([[500+RT,362],[503,362],[500,350],[500,318]]));
+const RAILTRAIL = mk(V([[500-RT,362],[500+RT,362]]));
 const feederDefs = [
   {pts:[[228,184],[290,224],[380,268],[450,298],[492,309]], tail:null, origin:[225,172]},
   {pts:[[802,172],[730,214],[630,268],[540,300],[508,309]], tail:null, origin:[805,160]},
@@ -304,9 +310,9 @@ const feeders = feederDefs.map(f => {
   return {draw:mk(draw), full:mk(full), origin:{x:f.origin[0], y:f.origin[1]}};
 });
 const busRoutes = [
-  mk(cr([[-30,95],[150,95],[300,122],[420,190],[492,250]])),
-  mk(cr([[1030,70],[850,86],[680,135],[570,200],[508,250]])),
-  mk(cr([[1030,560],[880,548],[720,520],[600,462],[528,414]]))
+  mk(cr([[XL-40,92],[-30,95],[150,95],[300,122],[420,190],[492,250]])),
+  mk(cr([[XR+40,62],[1030,70],[850,86],[680,135],[570,200],[508,250]])),
+  mk(cr([[XR+40,566],[1030,560],[880,548],[720,520],[600,462],[528,414]]))
 ];
 const BAYS = [{x:492,y:250},{x:528,y:414}];
 const carKR = [
@@ -351,7 +357,7 @@ const HOUSE_COLS = ['#c9b79c','#b8a58a','#d6c5a8','#a99a84','#bfae93'];
 const houses = [];
 const nearRoad = (x, y, r) => busRoutes.some(rt => rt.pts.some(p => Math.hypot(x-p.x, y-p.y) < r));
 function houseOK(x, y){
-  return x > 8 && x < W-8 && y > 14 && y < shoreY(x) - 12 &&
+  return x > XL + 8 && x < XR - 8 && y > 14 && y < shoreY(x) - 12 &&
     !(y > 288 && y < 380) && Math.hypot(x - P.x, y - 285) > 46 &&
     !nearRoad(x, y, 11) && pathDist(CREEK, x, y) > 12 &&
     !SITES.some(b => inBox(x, y, b, 8)) &&
@@ -371,6 +377,7 @@ function cluster(cx, cy, n, spread){
  [468,250],[532,250],[420,425],[585,425],[530,398],[470,398],[392,300],[610,300]].forEach(([x,y]) => cluster(x, y, 7, 24));
 feeders.forEach(f => cluster(f.origin.x, f.origin.y, 8, 32));
 cluster(62,404,6,26); cluster(938,404,6,26);
+[[-60,200],[-75,470],[-50,560],[1065,230],[1070,470],[1050,565],[-70,410],[1075,405]].forEach(([x,y]) => cluster(x, y, 7, 30));
 towns.forEach(t => cluster(t.x, t.y, 13, 46));
 houses.sort((a,b) => a.y - b.y);
 
@@ -384,7 +391,7 @@ function crossings(path, layer){
   return out;
 }
 const BRIDGES = [].concat(crossings(RAILTRAIL, 'trail'), ...feeders.map(f => crossings(f.draw, 'feeder')));
-const RAIL_X_CREEK = (() => { const h = crossings(mk(V([[0,330],[W,330]])), 'rail'); return h.length ? h[0].x : 279; })();
+const RAIL_X_CREEK = (() => { const h = crossings(mk(V([[XL,330],[XR,330]])), 'rail'); return h.length ? h[0].x : 279; })();
 
 /* ======================= state ======================= */
 const ARR0 = 5.6, ARR1 = 7.0, DEP0 = 8.8, DEP1 = 10.2, ARRIVE_BY = 7.0;
@@ -396,9 +403,8 @@ const LAYERS = ['trail','feeder','bus','tod','cars'];
 let mode = 'tour', stage = 0, t = 0, clock = 0, cycleStart = 0, cycleNo = 0;
 let layers = {trail:false, feeder:false, bus:false, tod:true, cars:true};
 const onAt = {walk:0, trail:0, feeder:0, bus:0, tod:0, cars:0};
-let agents = [], waiting = [], boarders = [], train = [], boardAcc = 0, alighted = false, recorded = false;
+let agents = [], waiting = [], train = [], boardAcc = 0, alighted = false, recorded = false;
 let stageTrains = [], history = [];
-const SLOTS = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 44; c++) SLOTS.push({x:413 + c*4, y:304 + r*4.5, used:false});
 
 function setLayer(k, on){
   if (layers[k] === on) return;
@@ -453,8 +459,7 @@ function planCycle(){
 let parkedArrivals = 0;
 function newCycle(){
   t = 0; cycleStart = clock; cycleNo++;
-  waiting = []; boarders = []; train = []; boardAcc = 0; alighted = false; recorded = false; parkedArrivals = 0;
-  SLOTS.forEach(s => s.used = false);
+  waiting = []; train = []; boardAcc = 0; alighted = false; recorded = false; parkedArrivals = 0;
   planCycle();
 }
 function startStage(s){
@@ -466,9 +471,8 @@ function startStage(s){
 }
 
 /* ---------- simulation ---------- */
-function freeSlot(){ const s = SLOTS.find(s => !s.used) || SLOTS[SLOTS.length-1]; s.used = true; return s; }
 function trainCentre(){
-  const d = dir(), from = d > 0 ? -TL/2 - 40 : W + TL/2 + 40, to = d > 0 ? W + TL/2 + 80 : -TL/2 - 80;
+  const d = dir(), from = d > 0 ? XL - TL/2 - 40 : XR + TL/2 + 40, to = d > 0 ? XR + TL/2 + 80 : XL - TL/2 - 80;
   if (t < ARR0) return null;
   if (t < ARR1) return from + (500 - from)*ease((t - ARR0)/(ARR1 - ARR0));
   if (t < DEP0) return 500;
@@ -507,23 +511,18 @@ function update(dt){
     a.d += a.speed*dt;
     if (a.d >= a.path.len){
       a.d = a.path.len;
-      for (let i = 0; i < a.riders; i++) waiting.push({type:a.type, slot:freeSlot()});
+      for (let i = 0; i < a.riders; i++) waiting.push(a.type);
       if (a.kr){ a.phase = 'stop'; a.wait = 0.9; }
       else if (a.hold){ a.phase = 'hold'; }
       else { a.done = true; if (a.park) parkedArrivals++; }
     }
   }
   if (t >= ARR1 + 0.15 && !alighted){ alighted = true; spawnAlighters(); }
-  if (t >= ARR1 + 0.2 && t < DEP0 - 0.5){
-    const rate = Math.max(10, (waiting.length + 2)/1.0);
+  if (t >= ARR1 + 0.2 && t < DEP0 - 0.2){
+    const rate = Math.max(10, (waiting.length + 2)/1.1);
     boardAcc += rate*dt;
-    while (boardAcc >= 1 && waiting.length && train.length + boarders.length < MAXW){
-      const w = waiting.shift(); w.slot.used = false; boardAcc--;
-      const ds = doors(); let best = ds[0]; ds.forEach(x => { if (Math.abs(x - w.slot.x) < Math.abs(best - w.slot.x)) best = x; });
-      boarders.push({type:w.type, x0:w.slot.x, y0:w.slot.y, x1:best, start:clock});
-    }
+    while (boardAcc >= 1 && waiting.length && train.length < MAXW){ train.push(waiting.shift()); boardAcc--; }
   }
-  for (let i = boarders.length - 1; i >= 0; i--) if (clock - boarders[i].start >= 0.45){ train.push(boarders[i].type); boarders.splice(i, 1); }
   if (t >= DEP0 && !recorded){
     recorded = true;
     if (mode === 'tour') stageTrains[stage] = train.slice();
@@ -540,7 +539,7 @@ function covered(x, y){
   const gw = grow('walk'); if (Math.hypot(x - 500, y - 320) < 128*gw) return true;
   const f = fadeOut(); if (f < 0.4) return false;
   const gt = grow('trail');
-  if (gt > 0 && segDist(x, y, {x:500 - 460*gt, y:362}, {x:500 + 460*gt, y:362}) < 56) return true;
+  if (gt > 0 && segDist(x, y, {x:500 - RT*gt, y:362}, {x:500 + RT*gt, y:362}) < 56) return true;
   const gf = grow('feeder');
   if (gf > 0) for (const fd of feeders){
     if (Math.hypot(x - fd.origin.x, y - fd.origin.y) < 66*gf) return true;
@@ -565,7 +564,7 @@ const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 const baseMap = document.createElement('canvas'), bctx = baseMap.getContext('2d');
 let scale = 1;
-const sceneT = g => g.setTransform(scale, 0, 0, scale, 0, OY*scale);
+const sceneT = g => g.setTransform(scale, 0, 0, scale, DX*scale, OY*scale);
 
 /* ---------- static base map: forest, mountains, creek, water ---------- */
 const FOREST = ['#e1e9d8','#dbe5d0','#e7ede0','#d6e1ca'];
@@ -573,7 +572,7 @@ const forest = [];
 (function plant(){
   const step = 10;
   for (let gy = 4; gy < SH; gy += step*0.86){
-    for (let gx = (Math.round(gy/step) % 2 ? step/2 : 0); gx < W + step; gx += step){
+    for (let gx = XL + (Math.round(gy/step) % 2 ? step/2 : 0); gx < XR + step; gx += step){
       const x = gx + rand(-3,3), y = gy + rand(-3,3);
       if (y > shoreY(x) - 7) continue;
       if (y > 294 && y < 378) continue;
@@ -588,9 +587,9 @@ const forest = [];
 })();
 function ridge(base, amp, seed){
   // a ridgeline made of overlapping peaks
-  const peaks = []; for (let x = -40; x < W + 80; x += 70 + ((x*seed) % 40)) peaks.push({x:x + rand(-15,15), h:rand(0.45,1), w:rand(45,85)});
+  const peaks = []; for (let x = XL - 40; x < XR + 80; x += 70 + Math.abs((x*seed) % 40)) peaks.push({x:x + rand(-15,15), h:rand(0.45,1), w:rand(45,85)});
   const pts = [];
-  for (let x = -10; x <= W + 10; x += 5){
+  for (let x = XL - 10; x <= XR + 10; x += 5){
     let m = 0; for (const p of peaks) m = Math.max(m, p.h*Math.max(0, 1 - Math.abs(x - p.x)/p.w));
     pts.push([x, base - amp*m + 2*Math.sin(x/9 + seed)]);
   }
@@ -598,10 +597,10 @@ function ridge(base, amp, seed){
 }
 const RIDGE_BACK = ridge(4, 44, 1.7), RIDGE_FRONT = ridge(16, 30, 4.2);
 function buildBaseMap(){
-  baseMap.width = Math.round(W*scale); baseMap.height = Math.round(H*scale);
+  baseMap.width = Math.round(WW*scale); baseMap.height = Math.round(H*scale);
   const g = bctx; sceneT(g);
-  g.fillStyle = '#eef1e6'; g.fillRect(0, -OY, W, H);
-  g.fillStyle = '#f5f1e6'; g.fillRect(0, 294, W, 84);
+  g.fillStyle = '#eef1e6'; g.fillRect(XL, -OY, WW, H);
+  g.fillStyle = '#f5f1e6'; g.fillRect(XL, 294, WW, 84);
   // forest: pale conifers and a few broadleaf trees, like a plan's base map
   g.lineWidth = 0.6;
   for (const tr of forest){
@@ -614,11 +613,11 @@ function buildBaseMap(){
     g.fill(); g.stroke();
   }
   // mountains on the horizon
-  const drawRidge = (pts, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(-10, 30);
-    pts.forEach(([x,y]) => g.lineTo(x, y)); g.lineTo(W + 10, 30); g.closePath(); g.fill(); };
-  g.save(); g.beginPath(); g.rect(0, -OY, W, OY + 30); g.clip();
+  const drawRidge = (pts, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(XL - 10, 30);
+    pts.forEach(([x,y]) => g.lineTo(x, y)); g.lineTo(XR + 10, 30); g.closePath(); g.fill(); };
+  g.save(); g.beginPath(); g.rect(XL, -OY, WW, OY + 30); g.clip();
   const sky = g.createLinearGradient(0, -OY, 0, 20); sky.addColorStop(0, '#e3ecf0'); sky.addColorStop(1, '#f1f4f2');
-  g.fillStyle = sky; g.fillRect(0, -OY, W, OY + 20);
+  g.fillStyle = sky; g.fillRect(XL, -OY, WW, OY + 20);
   drawRidge(RIDGE_BACK, '#c4d0d9');
   // snow on the higher peaks
   g.fillStyle = 'rgba(255,255,255,.75)';
@@ -626,30 +625,30 @@ function buildBaseMap(){
   drawRidge(RIDGE_FRONT, '#adbdc8');
   const fadeG = g.createLinearGradient(0, 14, 0, 30);
   fadeG.addColorStop(0, 'rgba(238,241,230,0)'); fadeG.addColorStop(1, 'rgba(238,241,230,0.9)');
-  g.fillStyle = fadeG; g.fillRect(0, 14, W, 16);
+  g.fillStyle = fadeG; g.fillRect(XL, 14, WW, 16);
   g.restore();
   // creek
   g.lineCap = g.lineJoin = 'round';
   g.strokeStyle = '#8db8cc'; g.lineWidth = 8; g.beginPath(); trace(g, CREEK, 0, CREEK.len); g.stroke();
   g.strokeStyle = '#a8cfdf'; g.lineWidth = 5; g.beginPath(); trace(g, CREEK, 0, CREEK.len); g.stroke();
   // water along the bottom edge
-  g.fillStyle = '#e8ddc4'; g.beginPath(); g.moveTo(0, shoreY(0) - 3);
-  for (let x = 0; x <= W; x += 6) g.lineTo(x, shoreY(x) - 3);
-  g.lineTo(W, SH); g.lineTo(0, SH); g.closePath(); g.fill();
-  g.fillStyle = '#b9d6e3'; g.beginPath(); g.moveTo(0, shoreY(0));
-  for (let x = 0; x <= W; x += 6) g.lineTo(x, shoreY(x));
-  g.lineTo(W, SH); g.lineTo(0, SH); g.closePath(); g.fill();
+  g.fillStyle = '#e8ddc4'; g.beginPath(); g.moveTo(XL, shoreY(XL) - 3);
+  for (let x = XL; x <= XR; x += 6) g.lineTo(x, shoreY(x) - 3);
+  g.lineTo(XR, SH); g.lineTo(XL, SH); g.closePath(); g.fill();
+  g.fillStyle = '#b9d6e3'; g.beginPath(); g.moveTo(XL, shoreY(XL));
+  for (let x = XL; x <= XR; x += 6) g.lineTo(x, shoreY(x));
+  g.lineTo(XR, SH); g.lineTo(XL, SH); g.closePath(); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2;
-  for (let k = 0; k < 26; k++){
-    const x = (k*97) % W + 20, y = shoreY(x) + 9 + (k % 3)*9;
+  for (let k = 0; k < 32; k++){
+    const x = XL + (k*97) % WW + 20, y = shoreY(x) + 9 + (k % 3)*9;
     if (y > SH - 3) continue;
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 7, y - 3, x + 14, y); g.stroke();
   }
 }
 function resize(){
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 800;
-  scale = w/W*dpr;
-  cv.width = off.width = Math.round(W*scale);
+  scale = w/WW*dpr;
+  cv.width = off.width = Math.round(WW*scale);
   cv.height = off.height = Math.round(H*scale);
   buildBaseMap();
 }
@@ -657,12 +656,12 @@ function resize(){
 /* ---------- layers ---------- */
 function drawCatchment(){
   const g = octx; sceneT(g);
-  g.clearRect(0, -OY, W, H);
+  g.clearRect(XL, -OY, WW, H);
   g.fillStyle = g.strokeStyle = COL.catch; g.lineCap = g.lineJoin = 'round';
   g.beginPath(); g.arc(500, 320, 128*grow('walk'), 0, Math.PI*2); g.fill();
   g.globalAlpha = fadeOut();
   const gt = grow('trail');
-  if (gt > 0){ g.lineWidth = 112; g.beginPath(); g.moveTo(500 - 460*gt, 362); g.lineTo(500 + 460*gt, 362); g.stroke(); }
+  if (gt > 0){ g.lineWidth = 112; g.beginPath(); g.moveTo(500 - RT*gt, 362); g.lineTo(500 + RT*gt, 362); g.stroke(); }
   const gf = grow('feeder');
   if (gf > 0){ g.lineWidth = 112;
     feeders.forEach(fd => { g.beginPath(); traceFromEnd(g, fd.draw, gf); g.stroke();
@@ -730,11 +729,11 @@ function drawTrails(){
   const gt = grow('trail'), f = fadeOut();
   if (gt > 0){
     ctx.save(); ctx.globalAlpha = f;
-    BRIDGES.filter(b => b.layer === 'trail' && Math.abs(b.x - 500) < 460*gt).forEach(drawBridge);
+    BRIDGES.filter(b => b.layer === 'trail' && Math.abs(b.x - 500) < RT*gt).forEach(drawBridge);
     ctx.strokeStyle = COL.trail; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(500 - 460*gt, 362); ctx.lineTo(500 + 460*gt, 362); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(500 - RT*gt, 362); ctx.lineTo(500 + RT*gt, 362); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.setLineDash([6,6]);
-    ctx.beginPath(); ctx.moveTo(500 - 460*gt, 362); ctx.lineTo(500 + 460*gt, 362); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(500 - RT*gt, 362); ctx.lineTo(500 + RT*gt, 362); ctx.stroke();
     ctx.restore();
     label(S().railTrail, 120, 347, '#9a7330', gt*f);
   }
@@ -755,9 +754,9 @@ function drawRail(){
   ctx.fillStyle = '#6e5a46';
   for (let k = -2; k <= 2; k++) ctx.fillRect(RAIL_X_CREEK + k*6 - 1, 321, 2, 18);
   ctx.fillStyle = COL.tie;
-  for (let x = 2; x < W; x += 9) ctx.fillRect(x, 323, 3.5, 14);
+  for (let x = XL + 2; x < XR; x += 9) ctx.fillRect(x, 323, 3.5, 14);
   ctx.strokeStyle = COL.rail; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, 326.5); ctx.lineTo(W, 326.5); ctx.moveTo(0, 333.5); ctx.lineTo(W, 333.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(XL, 326.5); ctx.lineTo(XR, 326.5); ctx.moveTo(XL, 333.5); ctx.lineTo(XR, 333.5); ctx.stroke();
 }
 function drawUnderpassAndRacks(){
   ctx.fillStyle = '#5e5850'; ctx.beginPath(); ctx.roundRect(493, 344, 14, 7, [4,4,1,1]); ctx.fill();
@@ -897,17 +896,16 @@ function drawAgents(){
     ctx.restore();
   }
 }
-function drawWaitingAndBoarders(){
-  for (const w of waiting){ ctx.fillStyle = COLOR[w.type]; ctx.beginPath(); ctx.arc(w.slot.x, w.slot.y, 1.8, 0, Math.PI*2); ctx.fill(); }
-  for (const b of boarders){
-    const k = ease((clock - b.start)/0.45), x = b.x0 + (b.x1 - b.x0)*k, y = b.y0 + (319 - b.y0)*k;
-    ctx.fillStyle = COLOR[b.type]; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI*2); ctx.fill();
+function drawWaiting(){
+  for (let i = 0; i < waiting.length; i++){
+    const col = i % 44, row = Math.floor(i/44);
+    ctx.fillStyle = COLOR[waiting[i]]; ctx.beginPath(); ctx.arc(413 + col*4, 304 + row*4.5, 1.8, 0, Math.PI*2); ctx.fill();
   }
 }
 function drawPassengerTrain(){
   const c = trainCentre(); if (c == null) return;
   const d = dir(), left0 = c - TL/2;
-  if (left0 > W + 5 || left0 + TL < -5) return;
+  if (left0 > XR + 5 || left0 + TL < XL - 5) return;
   const front = d > 0 ? NCARS - 1 : 0;
   let idx = 0;
   const order = []; for (let k = 0; k < NCARS; k++) order.push(d > 0 ? NCARS - 1 - k : k);
@@ -933,13 +931,13 @@ const FREIGHT = (() => { const cars = [{k:'loco', w:36}]; for (let i = 0; i < 9;
 const FREIGHT_LEN = FREIGHT.reduce((s, c) => s + c.w + 3, 0);
 function freightFront(){
   if (!freightActive() || t < 0.6 || t > 4.9) return null;
-  return W + 30 - (W + FREIGHT_LEN + 60)*((t - 0.6)/4.3);
+  return XR + 30 - (WW + FREIGHT_LEN + 60)*((t - 0.6)/4.3);
 }
 function drawFreight(){
   const f = freightFront(); if (f == null) return;
   let x = f;
   for (const c of FREIGHT){
-    if (x < W + 10 && x + c.w > -10){
+    if (x < XR + 10 && x + c.w > XL - 10){
       if (c.k === 'loco'){
         ctx.fillStyle = '#2f4f3f'; ctx.beginPath(); ctx.roundRect(x, 321, c.w, 18, [8,3,3,6]); ctx.fill();
         ctx.fillStyle = '#e9c46a'; ctx.fillRect(x + 4, 334, c.w - 8, 2);
@@ -955,34 +953,26 @@ function drawFreight(){
     x += c.w + 3;
   }
 }
-function drawMiniTrains(){
-  const x0 = 236, y0 = -37, wP = 528, hP = 32;
-  ctx.fillStyle = 'rgba(251,248,241,.9)'; ctx.beginPath(); ctx.roundRect(x0, y0, wP, hP, 8); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#5b6472'; ctx.font = '700 10.5px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(S().perTrain, x0 + 10, y0 + hP/2);
-  let slots;
-  if (mode === 'tour') slots = [0,1,2,3].map(s => ({lab:S().slots[s],
-    data:s === stage && !recorded ? train : (stageTrains[s] || null), live:s === stage}));
-  else { const hist = history.slice(-3); while (hist.length < 3) hist.unshift(null);
-    slots = hist.map(h => ({lab:S().earlier, data:h, live:false})).concat([{lab:S().thisTrain, data:recorded ? history[history.length-1] : train, live:true}]); }
-  const sx = x0 + 118, sw = 100;
-  slots.forEach((sl, i) => {
-    const x = sx + i*sw, y = y0 + 6;
-    const n = sl.data ? sl.data.length : 0, filled = Math.round(n/MAXW*36);
-    for (let c = 0; c < NCARS; c++){
-      const cx = x + c*14;
-      ctx.fillStyle = sl.data || sl.live ? COL.body : '#d8d2c6';
-      ctx.beginPath(); ctx.roundRect(cx, y, 12.5, 9, 2); ctx.fill();
-      for (let k = 0; k < 6; k++){
-        const wi = c*6 + k, col = k % 3, row = (k/3)|0;
-        const ti = filled ? Math.min(n - 1, Math.floor(wi/36*n)) : -1;
-        ctx.fillStyle = wi < filled && sl.data ? COLOR[sl.data[ti]] : (sl.data || sl.live ? COL.win : '#c9c2b4');
-        ctx.fillRect(cx + 1.2 + col*3.8, y + 1.2 + row*3.6, 2.8, 2.8);
-      }
+function miniTrain(c, data, live){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = 84, h = 12;
+  if (c.width !== w*dpr){ c.width = w*dpr; c.height = h*dpr; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const n = data ? data.length : 0, filled = Math.round(n/MAXW*36), on = data || live;
+  for (let k = 0; k < NCARS; k++){
+    const cx = k*14;
+    g.fillStyle = on ? COL.body : '#d8d2c6'; g.beginPath(); g.roundRect(cx, 1, 12.5, 10, 2); g.fill();
+    for (let j = 0; j < 6; j++){
+      const wi = k*6 + j, col = j % 3, row = (j/3)|0, ti = filled ? Math.min(n - 1, Math.floor(wi/36*n)) : -1;
+      g.fillStyle = wi < filled && data ? COLOR[data[ti]] : (on ? COL.win : '#c9c2b4');
+      g.fillRect(cx + 1.2 + col*3.8, 2.4 + row*3.8, 2.8, 2.8);
     }
-    ctx.fillStyle = sl.live ? '#1f2a37' : '#5b6472'; ctx.font = (sl.live ? '700 ' : '600 ') + '8.5px system-ui,sans-serif';
-    ctx.textAlign = 'left'; ctx.fillText(sl.lab, x, y + 17);
+  }
+}
+function drawSlots(){
+  slotsEl.querySelectorAll('canvas').forEach(c => {
+    const i = +c.dataset.i;
+    if (mode === 'tour') miniTrain(c, i === stage && !recorded ? train : (stageTrains[i] || null), i === stage);
+    else miniTrain(c, recorded ? history[history.length - 1] : train, true);
   });
 }
 
@@ -1002,12 +992,12 @@ function draw(){
   drawHouses();
   drawTOD();
   drawAgents();
-  drawWaitingAndBoarders();
+  drawWaiting();
   drawCanopy();
   drawFreight();
   drawPassengerTrain();
-  if (dayF > 0.01){ ctx.fillStyle = `rgba(255,170,90,${0.11*dayF})`; ctx.fillRect(0, -OY, W, H); }
-  drawMiniTrains();
+  if (dayF > 0.01){ ctx.fillStyle = `rgba(255,170,90,${0.11*dayF})`; ctx.fillRect(XL, -OY, WW, H); }
+  drawSlots();
 }
 
 /* ======================= tooltips ======================= */
@@ -1029,7 +1019,7 @@ function hitTest(x, y){
   if (inBox(x, y, SCHOOL, 4)) return 'school';
   if (pathDist(CREEK, x, y) < 6) return 'creek';
   if (layers.feeder && feeders.some(f => pathDist(f.draw, x, y) < 7)) return 'feeder';
-  if (layers.trail && x > 36 && x < 964 && Math.abs(y - 362) < 7) return 'railtrail';
+  if (layers.trail && Math.abs(x - 500) < RT && Math.abs(y - 362) < 7) return 'railtrail';
   if (busRoutes.some(r => pathDist(r, x, y) < 7)) return layers.bus ? 'busroute' : 'road';
   const h = houses.find(h => Math.hypot(x - h.x, y - h.y + 2) < 7);
   if (h) return h.cov ? 'homeIn' : 'homeOut';
@@ -1038,9 +1028,8 @@ function hitTest(x, y){
 }
 let tipTimer = 0;
 function showTip(e, touch){
-  if (VIDEO) return;
   const r = cv.getBoundingClientRect();
-  const x = (e.clientX - r.left)/r.width*W, y = (e.clientY - r.top)/r.height*H - OY;
+  const x = (e.clientX - r.left)/r.width*WW - DX, y = (e.clientY - r.top)/r.height*H - OY;
   const key = hitTest(x, y);
   cv.style.cursor = key ? 'help' : 'default';
   if (!key){ tip.classList.remove('show'); return; }
@@ -1057,7 +1046,7 @@ cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') showTip
 cv.addEventListener('pointerleave', () => tip.classList.remove('show'));
 
 /* ======================= UI ======================= */
-const capEl = document.getElementById('cap'), pillsEl = document.getElementById('pills');
+const capEl = document.getElementById('cap'), slotsEl = document.getElementById('slots');
 const playBtn = document.getElementById('play'), modeBtn = document.getElementById('mode'), endEl = document.getElementById('endcard');
 function setCap(o){
   capEl.querySelector('h2').textContent = o.t; capEl.querySelector('p').textContent = o.p;
@@ -1066,23 +1055,32 @@ function setCap(o){
 function setEnd(on){ if (endEl.classList.contains('show') !== on) endEl.classList.toggle('show', on); }
 function renderUI(){
   const s = S();
-  pillsEl.innerHTML = '';
+  slotsEl.innerHTML = '';
+  const slot = (tag, cls, label, i) => {
+    const el = document.createElement(tag); el.className = 'slot ' + cls;
+    const c = document.createElement('canvas'); c.dataset.i = i; c.setAttribute('aria-hidden', 'true');
+    const span = document.createElement('span'); span.textContent = label;
+    el.append(c, span); slotsEl.appendChild(el); return el;
+  };
   if (mode === 'tour'){
-    s.stages.forEach((label, i) => {
-      const b = document.createElement('button'); b.className = 'pill' + (i === stage ? ' on' : i < stage ? ' done' : '');
-      b.textContent = label; b.onclick = () => startStage(i); pillsEl.appendChild(b);
+    s.slots.forEach((label, i) => {
+      const b = slot('button', i === stage ? 'on' : i < stage ? 'done' : '', (i + 1) + ' · ' + label, i);
+      b.title = s.stages[i]; b.setAttribute('aria-current', i === stage ? 'step' : 'false');
+      b.onclick = () => startStage(i);
     });
-    pillsEl.setAttribute('aria-label', 'Stages');
+    slotsEl.setAttribute('aria-label', 'Stages');
     endCapShown = false; setCap(s.caps[stage]);
   } else {
+    slot('div', 'static', s.thisTrain, 0);
     LAYERS.forEach(k => {
       const b = document.createElement('button'); b.className = 'pill toggle'; b.textContent = s.toggles[k];
       b.setAttribute('aria-pressed', layers[k]); b.onclick = () => { setLayer(k, !layers[k]); b.setAttribute('aria-pressed', layers[k]); };
-      pillsEl.appendChild(b);
+      slotsEl.appendChild(b);
     });
-    pillsEl.setAttribute('aria-label', s.build.t);
+    slotsEl.setAttribute('aria-label', s.build.t);
     setCap(s.build);
   }
+  drawSlots();
   modeBtn.textContent = mode === 'tour' ? s.modeBuild : s.modeTour;
   setRunning(running);
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = s[el.dataset.i18n]; });
@@ -1090,7 +1088,7 @@ function renderUI(){
   cv.setAttribute('aria-label', s.aria);
   document.documentElement.lang = lang;
 }
-let running = !VIDEO, visible = true;
+let running = true, visible = true;
 function setRunning(r){ running = r; playBtn.textContent = r ? S().pause : S().play; playBtn.setAttribute('aria-label', r ? S().ariaPause : S().ariaPlay); }
 playBtn.addEventListener('click', () => setRunning(!running));
 modeBtn.addEventListener('click', () => {
@@ -1111,7 +1109,7 @@ new ResizeObserver(() => { resize(); draw(); }).observe(cv);
 resize();
 startStage(0);
 
-if (!VIDEO && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
   for (let s = 0; s < 4; s++){ startStage(s); for (let k = 0; k < (s < 3 ? 316 : 285); k++) update(1/30); }
   setRunning(false);
 }
@@ -1125,10 +1123,6 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { last = performance.now(); });
-
-// hooks used to record the video one frame at a time
-window.RIR = { step(dt){ update(dt); draw(); }, restart(){ clock = 0; startStage(0); draw(); },
-  loopLength: () => 3*10.6 + 17.5 };
 
 // when embedded in an iframe, tell the parent page how tall the diagram is
 if (window.parent !== window){

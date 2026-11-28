@@ -25,8 +25,10 @@ Other features:
   `?lang=fr` in a link opens it in French. The French is machine-assisted and
   would benefit from review by a French speaker.
 - Homes inside the catchment pulse and turn teal as it reaches them. Train
-  windows, and the "Riders per train" row at the top, show how each rider
-  arrived (walking, cycling, bus, car).
+  windows show how each rider arrived (walking, cycling, bus, car).
+- The controls live on the map: a "Riders per train" bar along the top holds
+  one mini train per stage (click one to jump to that stage), the
+  build-your-own toggles, pause and the language switch.
 - Visitors who have reduced motion turned on see a still frame of the finished
   network. The animation pauses when scrolled out of view.
 
@@ -39,7 +41,7 @@ Live at `https://map.restoreislandrail.com/catchment/`.
 
 ```html
 <iframe id="rir-catchment" src="https://map.restoreislandrail.com/catchment/"
-  style="width:100%;height:900px;border:0" title="How connections grow a station's catchment" loading="lazy"></iframe>
+  style="width:100%;height:820px;border:0" title="How connections grow a station's catchment" loading="lazy"></iframe>
 <script>
 window.addEventListener('message', e => {
   if (e.origin === 'https://map.restoreislandrail.com' && e.data && e.data.type === 'rir-catchment-height')
@@ -51,10 +53,3 @@ window.addEventListener('message', e => {
 The script is optional: it resizes the frame to fit the diagram at any width.
 Without it, the fixed height suits a frame roughly 1000 px wide. Add
 `?lang=fr` to the `src` for a French page.
-
-## Recording a video
-
-`?video` opens a 1920×1080 layout with the animation paused. In the browser
-console, `RIR.restart()` resets it and `RIR.step(1/30)` advances one frame,
-so a headless browser can capture one frame at a time.
-`RIR.loopLength()` gives the length of one loop in seconds.
