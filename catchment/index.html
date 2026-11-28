@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How connections grow a station's catchment | Restore Island Rail</title>
+<meta name="description" content="Animated diagram: how walking, rail-with-trail, feeder trails, buses, park and ride and transit-oriented homes widen a train station's catchment and fill the trains.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --ink:#1f2a37; --muted:#5b6472; --card:#fbf8f1; --line:#e4ddcf;
+    --walk:#e76f51; --bike:#3b9ad9; --bus:#7b4fc4; --catch:#2a9d8f; --trail:#d4a95f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent;color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px 12px;overflow:hidden}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{font:600 12px/1 inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--muted);
+    padding:7px 10px;border-radius:999px;cursor:pointer;transition:all .25s}
+  .pill:hover{border-color:#cfc6b4}
+  .pill.done{color:var(--ink);background:#f1ece1}
+  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ctrl{font:600 12px/1 inherit;font-family:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 12px;border-radius:8px;cursor:pointer}
+  .cap{min-height:58px;margin:10px 2px 6px}
+  .cap h2{margin:0 0 3px;font-size:clamp(16px,2.2vw,21px);letter-spacing:-.01em}
+  .cap p{margin:0;color:var(--muted);font-size:clamp(13px,1.6vw,15px);line-height:1.4;max-width:62ch}
+  .cap.fade{animation:fade .5s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  canvas{display:block;width:100%;aspect-ratio:1000/620;border-radius:10px;background:#f4f0e6}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:12px;color:var(--muted);align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .bar{width:18px;height:5px;border-radius:3px}
+  .area{width:14px;height:14px;border-radius:4px;background:rgba(42,157,143,.28)}
+  .credit{margin-left:auto;font-size:11px;opacity:.8}
+  @media (max-width:560px){.credit{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pills" role="tablist" aria-label="Stages">
+      <button class="pill" data-s="0">1 · Walk &amp; drive</button>
+      <button class="pill" data-s="1">2 · Rail-with-trail</button>
+      <button class="pill" data-s="2">3 · Feeder trails</button>
+      <button class="pill" data-s="3">4 · Connecting buses</button>
+    </div>
+    <button class="ctrl" id="play" aria-label="Pause animation">❚❚ Pause</button>
+  </div>
+  <div class="cap" id="cap" aria-live="polite"><h2></h2><p></p></div>
+  <canvas id="c" role="img" aria-label="Animated diagram of a train station. Stage by stage, walking routes, a trail beside the tracks, neighbourhood feeder trails and connecting buses are added. The shaded catchment area around the station grows with each connection, and each train leaves with more riders."></canvas>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--walk)"></i>Walking</span>
+    <span><i class="dot" style="background:var(--bike)"></i>Cycling</span>
+    <span><i class="dot" style="background:var(--bus)"></i>Bus riders</span>
+    <span><i class="dot" style="background:#f2b632"></i>Car riders (P = park &amp; ride, K&amp;R = kiss &amp; ride)</span>
+    <span><i class="bar" style="background:var(--trail)"></i>Trails</span>
+    <span><i class="area"></i>Station catchment area</span>
+    <span><i class="dot" style="background:#cddabd;border:1px solid #a9bf98"></i>Forest</span>
+    <span><i class="bar" style="background:#c98a6b;height:8px"></i>New transit-oriented homes</span>
+    <span class="credit">Illustrative diagram · Restore Island Rail</span>
+  </div>
+</div>
+
+<script>
+(() => {
+const W = 1000, H = 620, P = {x:500, y:310};
+const rand = (a,b) => a + Math.random()*(b-a);
+const COL = {walk:'#e76f51', bike:'#3b9ad9', bus:'#7b4fc4', auto:'#f2b632', catch:'#2a9d8f', trail:'#d4a95f',
+             road:'#dcd6ca', rail:'#3b3b3b', tie:'#a89b8a', car:'#1d3557', win:'#0e1a2b'};
+
+const STAGES = [
+  {t:'Walking and driving only', p:'Without trail or bus connections, a station draws people within a short walk, plus a few who park or get dropped off.'},
+  {t:'Add a rail-with-trail', p:'A trail beside the tracks lets people cycle and walk to the station, and new townhomes go up along it.'},
+  {t:'Add feeder trails', p:'Neighbourhood trails link homes to the rail-trail and the station, and apartments fill in near the corridor.'},
+  {t:'Add connecting buses', p:'Buses bring in riders from beyond cycling distance. Part of the parking lot becomes a parkade with homes beside it.'}
+];
+const END = {t:'More ways to reach the station = more riders',
+             p:'Every connection widens the catchment, and transit-oriented homes add riders close in. Together they fill the trains.'};
+
+/* ---------- geometry ---------- */
+const V = a => a.map(([x,y]) => ({x,y}));
+function cr(arr, n = 12){ // Catmull-Rom smoothing
+  const p = V(arr), out = [];
+  for (let i = 0; i < p.length - 1; i++){
+    const p0 = p[Math.max(i-1,0)], p1 = p[i], p2 = p[i+1], p3 = p[Math.min(i+2,p.length-1)];
+    for (let k = 0; k < n; k++){
+      const t = k/n, t2 = t*t, t3 = t2*t;
+      const f = (a,b,c,d) => 0.5*((2*b) + (-a+c)*t + (2*a-5*b+4*c-d)*t2 + (-a+3*b-3*c+d)*t3);
+      out.push({x:f(p0.x,p1.x,p2.x,p3.x), y:f(p0.y,p1.y,p2.y,p3.y)});
+    }
+  }
+  out.push(p[p.length-1]);
+  return out;
+}
+function mk(pts){
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y));
+  return {pts, cum, len:cum[cum.length-1]};
+}
+function at(p, d){
+  d = Math.max(0, Math.min(p.len, d));
+  let i = 1; while (i < p.cum.length - 1 && p.cum[i] < d) i++;
+  const a = p.pts[i-1], b = p.pts[i], seg = (p.cum[i]-p.cum[i-1]) || 1, t = (d-p.cum[i-1])/seg;
+  return {x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, ang:Math.atan2(b.y-a.y, b.x-a.x)};
+}
+function trace(g, p, d0, d1){
+  if (d1 <= d0) return;
+  const s = at(p, d0); g.moveTo(s.x, s.y);
+  for (let i = 0; i < p.pts.length; i++) if (p.cum[i] > d0 && p.cum[i] < d1) g.lineTo(p.pts[i].x, p.pts[i].y);
+  const e = at(p, d1); g.lineTo(e.x, e.y);
+}
+// reveal a path from its station end outward
+function traceFromEnd(g, p, frac){ trace(g, p, p.len*(1-frac), p.len); }
+
+/* ---------- network ---------- */
+const walkPaths = [
+  [[425,226],[455,255],[480,290],[495,308]],
+  [[614,236],[580,262],[545,292],[507,308]],
+  [[578,447],[546,410],[512,376],[502,362],[500,318]],
+  [[372,452],[444,402],[484,371],[498,362],[500,318]]
+].map(a => mk(cr(a)));
+
+const rtW = mk(V([[40,362],[497,362],[500,350],[500,318]]));
+const rtE = mk(V([[960,362],[503,362],[500,350],[500,318]]));
+
+const feederDefs = [
+  {pts:[[228,184],[290,224],[380,268],[450,298],[492,309]], tail:null,               origin:[225,172]},
+  {pts:[[802,172],[730,214],[630,268],[540,300],[508,309]], tail:null,               origin:[805,160]},
+  {pts:[[158,506],[220,455],[275,400],[305,362]],          tail:[[497,362],[500,350],[500,318]], origin:[150,515]},
+  {pts:[[772,506],[735,450],[700,400],[690,362]],          tail:[[503,362],[500,350],[500,318]], origin:[775,515]}
+];
+const feeders = feederDefs.map(f => {
+  const draw = cr(f.pts);
+  const full = f.tail ? draw.concat(V(f.tail)) : draw;
+  return {draw:mk(draw), full:mk(full), origin:{x:f.origin[0], y:f.origin[1]}};
+});
+
+const busRoutes = [
+  mk(cr([[-30,95],[150,95],[300,122],[420,190],[492,250]])),
+  mk(cr([[1030,70],[850,86],[680,135],[570,200],[508,250]])),
+  mk(cr([[1030,560],[880,548],[720,520],[600,462],[528,414]]))
+];
+const carKR = [
+  mk(busRoutes[0].pts.concat(V([[478,258],[460,262]]))),
+  mk(busRoutes[1].pts.concat(V([[494,257],[476,261],[464,262]])))
+];
+const carPark = mk(busRoutes[2].pts.concat(V([[508,416],[488,414]])));
+const towns = [{x:72,y:52},{x:920,y:36},{x:905,y:592}];
+
+/* ---------- houses ---------- */
+const HOUSE_COLS = ['#c9b79c','#b8a58a','#d6c5a8','#a99a84','#bfae93'];
+const clusters = [];
+const nearRoad = (x, y, r) => busRoutes.some(rt => rt.pts.some(p => Math.hypot(x-p.x, y-p.y) < r));
+function houseOK(x, y){
+  return x > 8 && x < W-8 && y > 10 && y < H-6 &&
+    !(y > 288 && y < 380) &&                                   // rail corridor, platform, rail-trail
+    Math.hypot(x - P.x, y - 285) > 46 &&                       // station building
+    !nearRoad(x, y, 11) &&
+    clusters.every(h => Math.hypot(x - h.x, y - h.y) > 11);
+}
+function cluster(cx, cy, n, spread){
+  let placed = 0, tries = 0;
+  while (placed < n && tries++ < n*40){
+    const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*spread;
+    const x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r*0.75;
+    if (!houseOK(x, y)) continue;
+    clusters.push({x, y, c:HOUSE_COLS[placed % HOUSE_COLS.length]}); placed++;
+  }
+}
+// homes within walking distance of the station
+[[418,214],[604,222],[372,262],[630,268],[578,452],[412,448],[352,410],[650,410],[500,470],[455,205],[545,205],
+  [468,250],[532,250],[420,425],[585,425],[530,398],[470,398],[392,300],[610,300]]
+  .forEach(([x,y]) => cluster(x, y, 7, 24));
+feeders.forEach(f => cluster(f.origin.x, f.origin.y, 8, 32));
+cluster(62,404,6,26); cluster(938,404,6,26);
+towns.forEach(t => cluster(t.x, t.y, 13, 46));
+clusters.sort((a,b) => a.y - b.y);
+
+/* ---------- transit-oriented housing that appears stage by stage ---------- */
+// kind: 'row' = townhouse row, 'apt' = low-rise apartments, 'mid' = mid-rise
+const TOD = [
+  // stage 1: townhouses along the rail-with-trail
+  {s:1, kind:'row', x:300, y:388, w:58, h:11}, {s:1, kind:'row', x:642, y:388, w:58, h:11},
+  {s:1, kind:'row', x:318, y:272, w:58, h:11}, {s:1, kind:'row', x:624, y:274, w:58, h:11},
+  {s:1, kind:'row', x:200, y:388, w:50, h:11}, {s:1, kind:'row', x:750, y:388, w:50, h:11},
+  // stage 2: low-rise apartments where feeder trails meet the corridor
+  {s:2, kind:'apt', x:346, y:398, w:32, h:22}, {s:2, kind:'apt', x:586, y:392, w:34, h:22},
+  {s:2, kind:'apt', x:390, y:232, w:30, h:22}, {s:2, kind:'apt', x:582, y:236, w:30, h:22},
+  // stage 3: mid-rise beside the station and bus bays
+  {s:3, kind:'mid', x:398, y:258, w:26, h:28}, {s:3, kind:'mid', x:566, y:262, w:24, h:26},
+  // stage 3: part of the park-and-ride lot becomes a parkade plus homes
+  {s:3, kind:'parkade', x:404, y:387, w:34, h:54}, {s:3, kind:'mid', x:446, y:387, w:38, h:24}, {s:3, kind:'mid', x:446, y:415, w:38, h:26}
+];
+const LOT = {x:402, y:385, w:86, h:58};          // park-and-ride surface lot
+const KR  = {x:432, y:255, w:40, h:14};          // kiss-and-ride drop-off curb
+const SITES = TOD.concat([LOT, KR]);
+// keep TOD lots clear of any detached houses that landed there
+for (let i = clusters.length - 1; i >= 0; i--){
+  const h = clusters[i];
+  if (SITES.some(b => h.x > b.x - 8 && h.x < b.x + b.w + 8 && h.y > b.y - 8 && h.y < b.y + b.h + 10)) clusters.splice(i, 1);
+}
+// walking routes from the new homes to the platform
+TOD.forEach(b => {
+  const cx = b.x + b.w/2, cy = b.y + b.h/2;
+  b.path = cy < P.y
+    ? mk(V([[cx, cy], [cx + (500 - cx)*0.6, 296], [500 + Math.sign(cx-500)*6, 308]]))
+    : mk(V([[cx, cy], [cx, 362 + (cy > 400 ? 0 : 6)], [500, 366], [500, 318]]));
+});
+
+/* ---------- faded forest base map (static, drawn once per resize) ---------- */
+const FOREST_FILL = ['#e3eadb','#dde6d3','#e8eee1','#d9e3cd'];
+const forestTrees = [];
+(function plantForest(){
+  const step = 10;
+  for (let gy = 4; gy < H; gy += step*0.86){
+    for (let gx = (Math.round(gy/step) % 2 ? step/2 : 0); gx < W + step; gx += step){
+      const x = gx + rand(-3,3), y = gy + rand(-3,3);
+      if (y > 294 && y < 378) continue;                         // cleared rail corridor
+      if (Math.hypot(x - P.x, y - 285) < 44) continue;          // station grounds
+      if (nearRoad(x, y, 12)) continue;
+      if (clusters.some(h => Math.hypot(x - h.x, y - h.y) < 15)) continue;
+      if (SITES.some(b => x > b.x - 6 && x < b.x + b.w + 6 && y > b.y - 6 && y < b.y + b.h + 6)) continue;
+      forestTrees.push({x, y, r:rand(3.4, 5.6), c:FOREST_FILL[(Math.random()*FOREST_FILL.length)|0]});
+    }
+  }
+})();
+const baseMap = document.createElement('canvas'), bctx = baseMap.getContext('2d');
+function buildBaseMap(scale){
+  baseMap.width = Math.round(W*scale); baseMap.height = Math.round(H*scale);
+  const g = bctx; g.setTransform(scale,0,0,scale,0,0);
+  g.fillStyle = '#f0f2e9'; g.fillRect(0,0,W,H);                // forest-floor tint
+  g.fillStyle = '#f5f1e6';                                      // cleared corridor
+  g.fillRect(0, 294, W, 84);
+  g.lineWidth = 0.7;
+  for (const tr of forestTrees){
+    g.fillStyle = tr.c; g.strokeStyle = 'rgba(150,175,135,.32)';
+    g.beginPath(); g.arc(tr.x, tr.y, tr.r, 0, Math.PI*2); g.fill(); g.stroke();
+  }
+}
+
+/* ---------- timeline ---------- */
+const ARR0 = 5.6, ARR1 = 7.0, DEP0 = 8.8, DEP1 = 10.2, ARRIVE_BY = 7.0;
+const dur = s => s < 3 ? 10.6 : 14.2;
+const CAR_W = 66, GAP = 4, NCARS = 6, TRAIN_LEN = NCARS*CAR_W + (NCARS-1)*GAP, STOP_FRONT = P.x + TRAIN_LEN/2;
+const WIN_PER_CAR = 16, MAXW = NCARS*WIN_PER_CAR;
+
+let stage = 0, t = 0, agents = [], waiting = [], train = [], boardAcc = 0, boardRate = 0, dwellInit = false;
+let stageRiders = [], recorded = false, parkedArrivals = 0;
+
+function addAgent(path, speed, type, opts = {}){
+  const start = opts.start || 0, travel = (path.len - start)/speed;
+  const sp = travel > ARRIVE_BY - 0.4 ? (path.len - start)/(ARRIVE_BY - 0.4) : speed;
+  const tr = (path.len - start)/sp;
+  agents.push({path, speed:sp, d:start, t0:rand(0, Math.max(0, ARRIVE_BY - tr)), type,
+               riders:opts.riders || 1, done:false, kr:!!opts.kr, park:!!opts.park, phase:'go', wait:0});
+}
+function planStage(s){
+  agents = [];
+  for (let i = 0; i < 9; i++) addAgent(walkPaths[i % 4], 30, 'walk');
+  const built = TOD.filter(b => b.s <= s), nTod = [0,3,6,10][s];
+  for (let i = 0; i < nTod; i++) addAgent(built[(Math.random()*built.length)|0].path, 30, 'walk');
+  if (s >= 1){
+    for (let i = 0; i < 5; i++){ addAgent(rtW, 120, 'bike'); addAgent(rtE, 120, 'bike'); }
+    addAgent(rtW, 34, 'walk', {start:290}); addAgent(rtE, 34, 'walk', {start:290}); addAgent(rtW, 34, 'walk', {start:330});
+  }
+  if (s >= 2){
+    feeders.forEach(f => {
+      for (let i = 0; i < 3; i++) addAgent(f.full, 120, 'bike');
+      addAgent(f.full, 34, 'walk', {start:f.full.len*0.62});
+    });
+  }
+  if (s >= 3) busRoutes.forEach(r => addAgent(r, 165, 'bus', {riders:8}));
+  // cars are part of every stage: drop-offs at the kiss and ride, plus a few park-and-ride trips
+  carKR.forEach(r => { addAgent(r, 150, 'auto', {kr:true}); addAgent(r, 150, 'auto', {kr:true}); });
+  for (let i = 0; i < 3; i++) addAgent(carPark, 150, 'auto', {park:true});
+}
+function start(s){
+  if (s === 0) stageRiders = [];
+  stage = s; t = 0; parkedArrivals = 0; waiting = []; train = []; boardAcc = 0; dwellInit = false; recorded = false;
+  planStage(s); updateUI();
+}
+
+function update(dt){
+  t += dt;
+  if (t >= dur(stage)){ start(stage < 3 ? stage + 1 : 0); return; }
+  for (const a of agents){
+    if (a.done || t < a.t0) continue;
+    if (a.phase === 'stop'){ a.wait -= dt; if (a.wait <= 0) a.phase = 'back'; continue; }
+    if (a.phase === 'back'){ a.d -= a.speed*dt; if (a.d <= 0) a.done = true; continue; }
+    a.d += a.speed*dt;
+    if (a.d >= a.path.len){
+      a.d = a.path.len;
+      for (let i = 0; i < a.riders; i++) waiting.push(a.type);
+      if (a.kr){ a.phase = 'stop'; a.wait = 0.9; }
+      else { a.done = true; if (a.park) parkedArrivals++; }
+    }
+  }
+  if (t >= ARR1 && t < DEP0){
+    if (!dwellInit){ dwellInit = true; boardRate = Math.max(10, waiting.length/1.1); }
+    boardAcc += boardRate*dt;
+    while (boardAcc >= 1 && waiting.length && train.length < MAXW){ train.push(waiting.shift()); boardAcc--; }
+  }
+  if (t >= DEP0 && !recorded){ recorded = true; stageRiders[stage] = train.length; }
+  if (stage === 3 && t > DEP1 - 0.2 && !endShown){ endShown = true; setCap(END); }
+}
+let endShown = false;
+
+/* ---------- drawing ---------- */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'), octx = off.getContext('2d');
+let scale = 1;
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 800;
+  scale = w/W*dpr;
+  cv.width = off.width = Math.round(W*scale);
+  cv.height = off.height = Math.round(H*scale);
+  buildBaseMap(scale);
+}
+new ResizeObserver(resize).observe(cv); resize();
+
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const easeIn = x => x < 0 ? 0 : x > 1 ? 1 : x*x*x;
+const COLOR = {walk:COL.walk, bike:COL.bike, bus:COL.bus, auto:COL.auto};
+
+function grow(s){ // reveal amount for a layer belonging to stage s
+  if (stage < s) return 0;
+  return stage > s ? 1 : ease(t/2.0);
+}
+function fadeOut(){ return stage === 3 ? Math.max(0, Math.min(1, (dur(3) - t)/0.9)) : 1; }
+
+function drawCatchment(){
+  const g = octx;
+  g.setTransform(scale,0,0,scale,0,0);
+  g.clearRect(0,0,W,H);
+  g.fillStyle = g.strokeStyle = COL.catch; g.lineCap = g.lineJoin = 'round';
+  // stage 0: walk circle
+  const g0 = grow(0);
+  g.beginPath(); g.arc(P.x, P.y+10, 128*g0, 0, Math.PI*2); g.fill();
+  const f = fadeOut();
+  g.globalAlpha = f;
+  const g1 = grow(1);
+  if (g1 > 0){
+    g.lineWidth = 112; g.beginPath(); g.moveTo(500 - 460*g1, 362); g.lineTo(500 + 460*g1, 362); g.stroke();
+  }
+  const g2 = grow(2);
+  if (g2 > 0){
+    g.lineWidth = 112;
+    feeders.forEach(fd => { g.beginPath(); traceFromEnd(g, fd.draw, g2); g.stroke();
+      g.beginPath(); g.arc(fd.origin.x, fd.origin.y, 66*g2, 0, Math.PI*2); g.fill(); });
+  }
+  const g3 = grow(3);
+  if (g3 > 0){
+    g.lineWidth = 120;
+    busRoutes.forEach(r => { g.beginPath(); traceFromEnd(g, r, g3); g.stroke(); });
+    towns.forEach(tw => { g.beginPath(); g.arc(tw.x, tw.y, 82*g3, 0, Math.PI*2); g.fill(); });
+  }
+  g.globalAlpha = 1;
+  ctx.save(); ctx.globalAlpha = 0.3; ctx.drawImage(off, 0, 0, W, H); ctx.restore();
+}
+
+function drawRoads(){
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.strokeStyle = COL.road; ctx.lineWidth = 10;
+  busRoutes.forEach(r => { ctx.beginPath(); trace(ctx, r, 0, r.len); ctx.stroke(); });
+  // driveways to the park-and-ride lot and the kiss-and-ride curb
+  ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(528, 414); ctx.lineTo(LOT.x + LOT.w - 2, 414); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(492, 250); ctx.lineTo(KR.x + KR.w - 4, KR.y + 7); ctx.stroke();
+  const g3 = grow(3);
+  if (g3 > 0){
+    ctx.save(); ctx.globalAlpha = fadeOut(); ctx.strokeStyle = COL.bus; ctx.lineWidth = 3; ctx.setLineDash([9,7]);
+    busRoutes.forEach(r => { ctx.beginPath(); traceFromEnd(ctx, r, g3); ctx.stroke(); });
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = fadeOut()*g3;
+    [[492,250],[528,414]].forEach(([x,y]) => { ctx.fillStyle = '#fff'; ctx.strokeStyle = COL.bus; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x-13, y-7, 26, 14, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = COL.bus; ctx.font = '700 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('BUS', x, y+0.5); });
+    label('Bus route', 190, 82, COL.bus, g3*fadeOut());
+    ctx.restore();
+  }
+}
+
+function drawTrails(){
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const g1 = grow(1), f = fadeOut();
+  if (g1 > 0){
+    ctx.save(); ctx.globalAlpha = f;
+    ctx.strokeStyle = COL.trail; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(500 - 460*g1, 362); ctx.lineTo(500 + 460*g1, 362); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(500 - 460*g1, 362); ctx.lineTo(500 + 460*g1, 362); ctx.stroke();
+    ctx.restore();
+    label('Rail-with-trail', 120, 347, '#9a7330', g1*f);
+  }
+  const g2 = grow(2);
+  if (g2 > 0){
+    ctx.save(); ctx.globalAlpha = f; ctx.strokeStyle = COL.trail; ctx.lineWidth = 4.5; ctx.setLineDash([7,4]);
+    feeders.forEach(fd => { ctx.beginPath(); traceFromEnd(ctx, fd.draw, g2); ctx.stroke(); });
+    ctx.restore();
+    label('Feeder trail', 300, 236, '#9a7330', g2*f);
+  }
+  // path from the south side to the underpass entrance (stops short of the tracks)
+  ctx.strokeStyle = '#c9c2b4'; ctx.lineWidth = 4; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(500, 366); ctx.lineTo(500, UNDER_BOT); ctx.stroke();
+}
+
+function label(text, x, y, color, alpha){
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.font = '600 12px system-ui,sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width;
+  ctx.fillStyle = 'rgba(251,248,241,.9)'; ctx.beginPath(); ctx.roundRect(x-5, y-9, w+10, 18, 5); ctx.fill();
+  ctx.fillStyle = color; ctx.fillText(text, x, y+0.5); ctx.restore();
+}
+
+function drawRail(){
+  ctx.fillStyle = COL.tie;
+  for (let x = 2; x < W; x += 9) ctx.fillRect(x, 323, 3.5, 14);
+  ctx.strokeStyle = COL.rail; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 326.5); ctx.lineTo(W, 326.5); ctx.moveTo(0, 333.5); ctx.lineTo(W, 333.5); ctx.stroke();
+}
+
+function drawStation(){
+  ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.roundRect(408, 299, 184, 18, 3); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(408, 315, 184, 2);
+  ctx.fillStyle = '#3d5a80'; ctx.beginPath(); ctx.roundRect(462, 274, 76, 22, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('STATION', 500, 285.5);
+  // waiting riders
+  for (let i = 0; i < waiting.length; i++){
+    const col = i % 44, row = Math.floor(i/44);
+    ctx.fillStyle = COLOR[waiting[i]];
+    ctx.beginPath(); ctx.arc(413 + col*4, 304 + row*4.5, 1.7, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+const STALLS = (() => { const out = [];
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++)
+    out.push({x:LOT.x + 5 + i*10, y:row ? LOT.y + 40 : LOT.y + 4, rot:row});
+  for (let i = out.length - 1; i > 0; i--){ const j = (Math.random()*(i+1))|0; [out[i], out[j]] = [out[j], out[i]]; }
+  return out; })();
+const PARK_COLS = ['#8d99ae','#b0b7c3','#6b7280','#a3a9b4','#d0d4da'];
+function drawCarFacilities(){
+  // kiss and ride curb
+  ctx.fillStyle = '#e9e4d8'; ctx.beginPath(); ctx.roundRect(KR.x, KR.y, KR.w, KR.h, 4); ctx.fill();
+  ctx.strokeStyle = COL.auto; ctx.lineWidth = 1.5; ctx.setLineDash([3,2]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#7a5a00'; ctx.font = '700 8px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('K&R', KR.x + 11, KR.y + KR.h/2 + 0.5);
+  // surface lot (fades out as it is redeveloped in the last stage)
+  const g3 = stage === 3 ? ease((t - 0.8)/1.3)*fadeOut() : 0;
+  const a = 1 - g3;
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = '#cfcbc3'; ctx.beginPath(); ctx.roundRect(LOT.x, LOT.y, LOT.w, LOT.h, 4); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 0.8;
+  for (let i = 0; i <= 8; i++){
+    const x = LOT.x + 4 + i*10;
+    ctx.beginPath(); ctx.moveTo(x, LOT.y + 3); ctx.lineTo(x, LOT.y + 17); ctx.moveTo(x, LOT.y + LOT.h - 3); ctx.lineTo(x, LOT.y + LOT.h - 17); ctx.stroke();
+  }
+  const filled = Math.min(STALLS.length, 7 + parkedArrivals);
+  for (let i = 0; i < filled; i++){
+    const s = STALLS[i];
+    ctx.fillStyle = PARK_COLS[i % PARK_COLS.length];
+    ctx.beginPath(); ctx.roundRect(s.x + 1.5, s.y + 1, 6, 11, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(30,30,30,.55)'; ctx.fillRect(s.x + 2.5, s.y + (s.rot ? 2.5 : 7.5), 4, 2);
+  }
+  ctx.fillStyle = '#2f5d9e'; ctx.beginPath(); ctx.roundRect(LOT.x + LOT.w/2 - 7, LOT.y + LOT.h/2 - 7, 14, 14, 3); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '800 10px system-ui,sans-serif'; ctx.fillText('P', LOT.x + LOT.w/2, LOT.y + LOT.h/2 + 0.5);
+  ctx.restore();
+}
+
+function drawTOD(){
+  const f = fadeOut();
+  TOD.forEach((b, i) => {
+    if (stage < b.s) return;
+    const g = stage > b.s ? 1 : ease((t - 0.8 - (i % 6)*0.18)/1.3);
+    if (g <= 0) return;
+    ctx.save(); ctx.globalAlpha = f;
+    ctx.fillStyle = 'rgba(245,241,230,' + g + ')';             // cleared lot
+    ctx.beginPath(); ctx.roundRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8, 4); ctx.fill();
+    const hh = b.h*g, y = b.y + b.h - hh;
+    const body = b.kind === 'row' ? '#d9a77c' : b.kind === 'apt' ? '#c98a6b' : b.kind === 'parkade' ? '#9ea3ab' : '#b5654f';
+    ctx.fillStyle = 'rgba(60,40,30,.18)'; ctx.fillRect(b.x + 2, y + 2, b.w, hh);
+    ctx.fillStyle = body; ctx.fillRect(b.x, y, b.w, hh);
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    if (b.kind === 'row'){
+      for (let x = b.x + 9.5; x < b.x + b.w - 2; x += 9.5) ctx.fillRect(x, y, 1, hh);
+    } else if (b.kind === 'parkade'){
+      ctx.fillStyle = 'rgba(255,255,255,.45)';
+      for (let dy = y + 6; dy < b.y + b.h - 2; dy += 8) ctx.fillRect(b.x, dy, b.w, 1.4);
+      if (g > 0.6){ ctx.fillStyle = '#2f5d9e'; ctx.fillRect(b.x + b.w/2 - 6, b.y + b.h/2 - 6, 12, 12);
+        ctx.fillStyle = '#fff'; ctx.font = '800 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('P', b.x + b.w/2, b.y + b.h/2 + 0.5); }
+    } else {
+      for (let wy = y + 3; wy < b.y + b.h - 3; wy += 5)
+        for (let wx = b.x + 3; wx < b.x + b.w - 3; wx += 5) ctx.fillRect(wx, wy, 2.2, 2.2);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x, y, b.w, 1.6);
+    ctx.restore();
+  });
+}
+
+function drawHouses(){
+  for (const h of clusters){
+    ctx.fillStyle = h.c; ctx.fillRect(h.x-4.5, h.y-3, 9, 7);
+    ctx.fillStyle = '#8c7b66'; ctx.beginPath(); ctx.moveTo(h.x-5.5, h.y-3); ctx.lineTo(h.x, h.y-7.5); ctx.lineTo(h.x+5.5, h.y-3); ctx.fill();
+  }
+}
+
+// The underpass: people heading to the platform from the south side pass under the tracks.
+const UNDER_TOP = 317, UNDER_BOT = 346;
+function drawUnderpass(){
+  ctx.fillStyle = '#5e5850';
+  ctx.beginPath(); ctx.roundRect(493, UNDER_BOT - 2, 14, 7, [4,4,1,1]); ctx.fill();
+  ctx.fillStyle = '#2b2824';
+  ctx.beginPath(); ctx.roundRect(495.5, UNDER_BOT - 0.5, 9, 5, [3,3,0,0]); ctx.fill();
+}
+
+function drawAgents(){
+  for (const a of agents){
+    if (a.done || t < a.t0) continue;
+    const p = at(a.path, a.d);
+    if (a.type !== 'bus' && Math.abs(p.x - P.x) < 12 && p.y > UNDER_TOP && p.y < UNDER_BOT) continue; // under the tracks
+    if (a.type !== 'bus' && p.y > 318 && p.y < 342) continue; // safety: never draw anyone on the rail band
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + (a.phase === 'back' ? Math.PI : 0));
+    if (a.type === 'auto'){
+      ctx.fillStyle = COL.auto; ctx.beginPath(); ctx.roundRect(-6, -3.4, 12, 6.8, 2.2); ctx.fill();
+      ctx.fillStyle = '#3a3a3a'; ctx.fillRect(1.5, -2.6, 2.2, 5.2); ctx.fillRect(-4.5, -2.4, 1.6, 4.8);
+    } else if (a.type === 'walk'){
+      ctx.fillStyle = COL.walk; ctx.beginPath(); ctx.arc(0, 0, 3.3, 0, Math.PI*2); ctx.fill();
+    } else if (a.type === 'bike'){
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.fillStyle = COL.bike;
+      ctx.beginPath(); ctx.roundRect(-5, -2.6, 10, 5.2, 2.6); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = COL.bus; ctx.beginPath(); ctx.roundRect(-13, -5.5, 26, 11, 3); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-10, -3.5, 17, 2.5); ctx.fillRect(-10, 1, 17, 2.5);
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(10, -4, 2, 8);
+    }
+    ctx.restore();
+  }
+}
+
+function trainFront(){
+  if (t < ARR0) return -60;
+  if (t < ARR1) return -60 + (STOP_FRONT + 60)*ease((t - ARR0)/(ARR1 - ARR0));
+  if (t < DEP0) return STOP_FRONT;
+  return STOP_FRONT + (W + TRAIN_LEN + 80 - STOP_FRONT)*easeIn((t - DEP0)/(DEP1 - DEP0));
+}
+function drawTrain(){
+  const front = trainFront();
+  if (front < -5 || front - TRAIN_LEN > W + 5) return;
+  const left0 = front - TRAIN_LEN;
+  let idx = 0;
+  for (let c = NCARS - 1; c >= 0; c--){ // fill from the front car back
+    const x = left0 + c*(CAR_W + GAP);
+    ctx.fillStyle = COL.car; ctx.beginPath();
+    ctx.roundRect(x, 320, CAR_W, 20, c === NCARS - 1 ? [4,10,6,4] : 4); ctx.fill();
+    ctx.fillStyle = '#e63946'; ctx.fillRect(x, 336, CAR_W, 2);
+    for (let col = 7; col >= 0; col--) for (let row = 0; row < 2; row++){
+      const who = train[idx++];
+      ctx.fillStyle = who ? COLOR[who] : COL.win;
+      ctx.fillRect(x + 5 + col*7.4, 323.5 + row*6, 5, 4.2);
+    }
+  }
+}
+
+function drawMeter(){
+  const x = 410, y = 26, w = 180, h = 10;
+  ctx.font = '600 11px system-ui,sans-serif'; ctx.fillStyle = '#5b6472'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Riders on this train', x + w/2, y - 6);
+  ctx.fillStyle = '#e3ddd0'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.fill();
+  const counts = {walk:0, bike:0, bus:0, auto:0}; train.forEach(k => counts[k]++);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 5); ctx.clip();
+  let cx = x;
+  ['walk','auto','bike','bus'].forEach(k => { const ww = counts[k]/MAXW*w; ctx.fillStyle = COLOR[k]; ctx.fillRect(cx, y, ww, h); cx += ww; });
+  ctx.restore();
+  ctx.strokeStyle = '#1f2a37'; ctx.lineWidth = 1.5;
+  stageRiders.forEach((n, s) => { if (s >= stage || n == null) return; const tx = x + n/MAXW*w;
+    ctx.beginPath(); ctx.moveTo(tx, y - 2); ctx.lineTo(tx, y + h + 2); ctx.stroke(); });
+}
+
+function draw(){
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(baseMap, 0, 0, W, H);
+  drawCatchment();
+  drawRoads();
+  drawTrails();
+  drawRail();
+  drawUnderpass();
+  drawStation();
+  drawCarFacilities();
+  drawHouses();
+  drawTOD();
+  drawAgents();
+  drawTrain();
+  drawMeter();
+}
+
+/* ---------- UI ---------- */
+const capEl = document.getElementById('cap'), pills = [...document.querySelectorAll('.pill')], playBtn = document.getElementById('play');
+function setCap(o){
+  capEl.querySelector('h2').textContent = o.t; capEl.querySelector('p').textContent = o.p;
+  capEl.classList.remove('fade'); void capEl.offsetWidth; capEl.classList.add('fade');
+}
+function updateUI(){
+  endShown = false; setCap(STAGES[stage]);
+  pills.forEach((b,i) => { b.classList.toggle('on', i === stage); b.classList.toggle('done', i < stage); });
+}
+pills.forEach(b => b.addEventListener('click', () => { if (+b.dataset.s === 0) stageRiders = []; start(+b.dataset.s); }));
+
+let running = true, visible = true;
+function setRunning(r){ running = r; playBtn.textContent = r ? '❚❚ Pause' : '▶ Play'; playBtn.setAttribute('aria-label', r ? 'Pause animation' : 'Play animation'); }
+playBtn.addEventListener('click', () => setRunning(!running));
+new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(cv);
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+
+start(0);
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
+  // show a finished frame instead of animating
+  stageRiders = []; for (let s = 0; s < 3; s++){ start(s); for (let k = 0; k < 300; k++) update(1/30); }
+  start(3); for (let k = 0; k < 250; k++) update(1/30);
+  setRunning(false);
+}
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  if (running && visible) update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// When embedded in an iframe, tell the parent page how tall the diagram is.
+if (window.parent !== window){
+  const post = () => window.parent.postMessage({type:'rir-catchment-height',
+    height:Math.ceil(document.documentElement.scrollHeight)}, '*');
+  new ResizeObserver(post).observe(document.body); window.addEventListener('load', post); post();
+}
+})();
+</script>
+</body>
+</html>
