@@ -7,6 +7,8 @@ Live address: https://map.restoreislandrail.com/ten-ways/
 - `town.js`: town street outlines (© OpenStreetMap contributors, adapted)
 - `film.pak`: sound effects, packed. They are licensed for use in this film only; please don't extract or reuse them.
 - `nar/`, `music/`: computer-generated narration and music
+- `poster.jpg`: first picture, shown while the 3D is prepared
+- `fonts/`: Overpass (SIL Open Font License, see `fonts/OFL.txt`)
 - `og-image.jpg`: link-preview image
 
 ## Embed
